@@ -5,7 +5,7 @@ from datetime import date
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from api.data import AUSLEIHEN, BUECHER
+from seed_daten import AUSLEIHEN, BUECHER
 from datenbank import datenbank_engine
 from models.ausleihe import Ausleihe, Mitglied
 from models.buch import Autor, Buch
@@ -19,7 +19,7 @@ def seed(session):
     autoren = {}
     buecher = {}
     for daten in BUECHER:
-        buch = Buch(**{feld: wert for feld, wert in daten.items() if feld not in {"autor", "verfuegbar"}})
+        buch = Buch(**{feld: wert for feld, wert in daten.items() if feld != "autor"})
         name = daten["autor"]
         if name not in autoren:
             autoren[name] = Autor(name=name)

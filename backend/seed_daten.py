@@ -1,8 +1,4 @@
-"""Mock-Daten des Bücherei-Portals.
-
-TODO(Data Binding): Diese Listen werden später durch Datenbankabfragen
-bzw. ein ORM ersetzt. Die API-Routen bleiben davon unberührt.
-"""
+"""Beispieldaten für die lokale Entwicklung."""
 
 BUECHER = [
     {
@@ -12,7 +8,6 @@ BUECHER = [
         "isbn": "978-3-16-148410-0",
         "erscheinungsjahr": 1924,
         "genre": "Roman",
-        "verfuegbar": True,
     },
     {
         "id": 2,
@@ -21,7 +16,6 @@ BUECHER = [
         "isbn": "978-3-16-148411-7",
         "erscheinungsjahr": 1915,
         "genre": "Erzählung",
-        "verfuegbar": True,
     },
     {
         "id": 3,
@@ -30,7 +24,6 @@ BUECHER = [
         "isbn": "978-3-10-002249-4",
         "erscheinungsjahr": 2017,
         "genre": "Roman",
-        "verfuegbar": False,
     },
 ]
 
