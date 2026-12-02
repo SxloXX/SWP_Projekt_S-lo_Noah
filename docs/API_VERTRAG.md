@@ -1,10 +1,10 @@
 # API-Vertrag – Bücherei-Portal
 
-Stand: 2026-11-26 · **Entwurf von Noah, Review durch Sülo ausstehend**
+Stand: 2026-12-02 · **Entwurf von Noah, Review von Sülo eingearbeitet (PR #2)**
 
 Dieses Dokument legt fest, wie Frontend (Vue) und Backend (Flask) miteinander sprechen. Beide Seiten bauen gegen diesen Vertrag; Änderungen nur per PR mit Review des anderen. Das Datenmodell selbst (Tabellen, Beziehungen, Migrationen) beschreibt Sülo in `docs/DATENMODELL.md`.
 
-Legende: ✅ = so schon im Backend umgesetzt · 🆕 = neu, muss noch gebaut werden (Paket in Klammern)
+Legende: ✅ = so schon im Backend umgesetzt (Stand GitHub `develop`) · 🆕 = neu, muss noch gebaut werden (Paket in Klammern)
 
 ## 1. Allgemeines
 
@@ -12,6 +12,7 @@ Legende: ✅ = so schon im Backend umgesetzt · 🆕 = neu, muss noch gebaut wer
 - Format: JSON, UTF-8, Feldnamen in `snake_case` auf Deutsch ohne Umlaute (`erscheinungsjahr`, `rueckgabe_am`)
 - Datumsfelder: ISO-Format `YYYY-MM-DD` als String
 - IDs: positive Ganzzahlen, vom Backend vergeben
+- **Jede** Antwort unter `/api` ist JSON – auch Routingfehler wie unbekannte Pfade (`404`) oder falsche Methode (`405`). Dafür braucht Flask eigene Error-Handler 🆕 (B4)
 
 ## 2. Ressourcen
 
@@ -22,22 +23,26 @@ Legende: ✅ = so schon im Backend umgesetzt · 🆕 = neu, muss noch gebaut wer
   "id": 1,
   "titel": "Der Zauberberg",
   "autor": "Thomas Mann",
+  "autor_id": 1,
   "isbn": "978-3-16-148410-0",
   "erscheinungsjahr": 1924,
   "genre": "Roman",
-  "verfuegbar": true
+  "verfuegbar": false
 }
 ```
+
+(Im Beispiel `false`, weil die Ausleihe unten für dieses Buch noch offen ist.)
 
 | Feld | Typ | Pflicht beim Anlegen | Regeln |
 | --- | --- | --- | --- |
 | `id` | int | – (vom Backend) | nur lesend |
 | `titel` | string | ja | 1–200 Zeichen, nicht nur Leerzeichen |
-| `autor` | string | ja | 1–200 Zeichen |
+| `autor` | string | ja | 1–200 Zeichen; **bleibt der Anzeigename** – `POST`/`PUT` nehmen weiterhin den Namen entgegen, das Backend ordnet ihn der Autor:in zu |
+| `autor_id` | int | – | nur lesend, Fremdschlüssel auf Autor:in 🆕 (B1) |
 | `isbn` | string | nein | leer oder ISBN-10/13 (Bindestriche erlaubt) |
 | `erscheinungsjahr` | int \| null | nein | 0 bis aktuelles Jahr |
 | `genre` | string | nein | frei, max. 50 Zeichen |
-| `verfuegbar` | bool | – | **wird vom Backend berechnet**: `false`, sobald es eine aktive Ausleihe gibt (siehe offene Frage 1) |
+| `verfuegbar` | bool | – | **nur lesend, vom Backend berechnet**: `true`, wenn das Buch keine offene Ausleihe hat. Wird in `POST`/`PUT` ignoriert 🆕 (B2) |
 
 ### Ausleihe
 
@@ -48,7 +53,7 @@ Legende: ✅ = so schon im Backend umgesetzt · 🆕 = neu, muss noch gebaut wer
   "mitglied": "Jonas Weber",
   "mitglied_id": 2,
   "ausgeliehen_am": "2026-11-01",
-  "rueckgabe_am": "2026-12-01",
+  "rueckgabe_am": "2026-11-29",
   "zurueckgegeben_am": null,
   "verlaengerungen": 0
 }
@@ -60,9 +65,21 @@ Legende: ✅ = so schon im Backend umgesetzt · 🆕 = neu, muss noch gebaut wer
 | `mitglied` | string | Anzeigename (bleibt für die Liste erhalten) |
 | `mitglied_id` | int | 🆕 (B1) |
 | `ausgeliehen_am` | date | vom Backend gesetzt (heute) |
-| `rueckgabe_am` | date | Standard: `ausgeliehen_am` + 28 Tage |
-| `zurueckgegeben_am` | date \| null | 🆕 (B3) – `null` = Ausleihe ist aktiv |
-| `verlaengerungen` | int | 🆕 (B3) – max. 2 |
+| `rueckgabe_am` | date | Fälligkeitstag, siehe Fristen unten |
+| `zurueckgegeben_am` | date \| null | 🆕 (B3) – `null` = Ausleihe ist **offen** |
+| `verlaengerungen` | int | 🆕 (B3) – 0 bis 2 |
+
+**Offen, aktiv, überfällig:**
+
+- Eine Ausleihe ist **offen**, solange `zurueckgegeben_am` `null` ist – auch wenn sie überfällig ist.
+- **Überfällig** = offen und heute liegt nach `rueckgabe_am`. Das ist ein Anzeige-Status im Frontend, kein eigenes Feld.
+- Pro Buch gibt es höchstens **eine** offene Ausleihe. Das Backend sichert das zusätzlich in der Datenbank ab (z. B. eindeutiger Teilindex auf `buch_id` für offene Ausleihen, siehe `docs/DATENMODELL.md`).
+
+**Fristen:**
+
+- Leihfrist: **28 Kalendertage** ab `ausgeliehen_am`. Der Fälligkeitstag zählt noch mit (2026-11-01 → fällig am 2026-11-29).
+- Verlängerung: **+14 Kalendertage ab dem bisherigen `rueckgabe_am`**, höchstens **2-mal**.
+- Auch eine **überfällige**, noch offene Ausleihe darf verlängert werden (sofern < 2 Verlängerungen).
 
 ### Autor:in 🆕 (B3)
 
@@ -82,22 +99,31 @@ Legende: ✅ = so schon im Backend umgesetzt · 🆕 = neu, muss noch gebaut wer
 
 | Methode | Pfad | Antwort | Fehler | Stand |
 | --- | --- | --- | --- | --- |
-| `GET` | `/api/buecher` | `200` Listenantwort (siehe 4) | `400` ungültige Parameter | ✅ als reine Liste · 🆕 Listenantwort (B4) |
+| `GET` | `/api/buecher` | `200` Liste bzw. Listenantwort (siehe 4) | `400` ungültige Parameter | ✅ als reine Liste · 🆕 Filter/Listenantwort (B4) |
 | `GET` | `/api/buecher/<id>` | `200` Buch | `404` | ✅ |
 | `POST` | `/api/buecher` | `201` angelegtes Buch | `400` Validierung | ✅ (Validierung nur titel/autor) |
 | `PUT` | `/api/buecher/<id>` | `200` geändertes Buch | `400`, `404` | ✅ (ohne Validierung) |
-| `DELETE` | `/api/buecher/<id>` | `204` leer | `404`, `409` aktive Ausleihe | ✅ ohne `409` · 🆕 `409` (B4) |
+| `DELETE` | `/api/buecher/<id>` | `204` leer | `404`, `409` offene Ausleihe | ✅ ohne `409` · 🆕 `409` (B4) |
 
-`PUT` ist ein Teil-Update: nur mitgeschickte Felder werden geändert. `verfuegbar` wird ignoriert, sobald es berechnet wird.
+`PUT` ist ein Teil-Update: nur mitgeschickte Felder werden geändert. `verfuegbar` und `autor_id` werden ignoriert.
 
 ### Ausleihen
 
 | Methode | Pfad | Body | Antwort | Fehler | Stand |
 | --- | --- | --- | --- | --- | --- |
-| `GET` | `/api/ausleihen?buch_id=&aktiv=true` | – | `200` Liste von Ausleihen | `400` | ✅ ohne Filter · 🆕 Filter (B3) |
-| `POST` | `/api/ausleihen` | `{ "buch_id": 1, "mitglied_id": 2 }` | `201` Ausleihe | `400`, `404` Buch/Mitglied, `409` Buch schon ausgeliehen | 🆕 (B3) |
+| `GET` | `/api/ausleihen?buch_id=&aktiv=` | – | `200` Liste von Ausleihen | `400` | ✅ ohne Filter · 🆕 Filter (B3) |
+| `POST` | `/api/ausleihen` | `{ "buch_id": 1, "mitglied_id": 2 }` | `201` Ausleihe | `400`, `404` Buch/Mitglied, `409` Buch hat schon eine offene Ausleihe | 🆕 (B3) |
 | `PUT` | `/api/ausleihen/<id>/rueckgabe` | – | `200` Ausleihe mit `zurueckgegeben_am` | `404`, `409` schon zurückgegeben | 🆕 (B3) |
-| `PUT` | `/api/ausleihen/<id>/verlaengerung` | – | `200` Ausleihe, `rueckgabe_am` + 14 Tage | `404`, `409` max. Verlängerungen erreicht oder zurückgegeben | 🆕 (B3) |
+| `PUT` | `/api/ausleihen/<id>/verlaengerung` | – | `200` Ausleihe, `rueckgabe_am` + 14 Tage | `404`, `409` max. Verlängerungen erreicht oder schon zurückgegeben | 🆕 (B3) |
+
+Filter für `GET /api/ausleihen`:
+
+| Parameter | Wirkung |
+| --- | --- |
+| ohne `aktiv` | gesamte Historie (offene und zurückgegebene) |
+| `aktiv=true` | nur offene Ausleihen |
+| `aktiv=false` | nur zurückgegebene Ausleihen |
+| `buch_id=<id>` | nur Ausleihen dieses Buchs, kombinierbar mit `aktiv` |
 
 ### Stammdaten
 
@@ -106,7 +132,7 @@ Legende: ✅ = so schon im Backend umgesetzt · 🆕 = neu, muss noch gebaut wer
 | `GET` | `/api/autoren` | `200` Liste von Autor:innen | 🆕 (B3) |
 | `GET` | `/api/mitglieder` | `200` Liste von Mitgliedern | 🆕 (B3) |
 
-## 4. Listenantwort für `/api/buecher` 🆕 (B4)
+## 4. Liste `/api/buecher`: Filter, Sortierung, Seiten 🆕 (B4)
 
 Query-Parameter (alle optional):
 
@@ -114,12 +140,17 @@ Query-Parameter (alle optional):
 | --- | --- | --- |
 | `suchbegriff` | Teilstring in `titel` oder `autor`, ohne Groß-/Kleinschreibung | – |
 | `genre` | exakter Genre-Name | – |
-| `sortierung` | `id`, `titel`, `autor`, `genre`, `erscheinungsjahr` | `id` |
+| `sortierung` | erlaubt: `id`, `titel`, `autor`, `genre`, `erscheinungsjahr` – alles andere → `400` | `id` |
 | `richtung` | `auf` oder `ab` | `auf` |
 | `seite` | Seitennummer ab 1 | `1` |
 | `pro_seite` | Einträge pro Seite, 1–100 | `10` |
 
-Antwort:
+Ein Parameter darf nur einmal vorkommen; bei doppelten Werten gilt der erste (so macht es auch das Frontend mit seiner URL).
+
+**Übergangsregel (Antwortformat):**
+
+- Anfrage **ohne** `sortierung`, `richtung`, `seite` und `pro_seite` → weiterhin ein **Array** von Büchern (wie heute; `suchbegriff`/`genre` filtern dieses Array).
+- Anfrage **mit** mindestens einem dieser vier Parameter → **Listenantwort mit Metadaten**:
 
 ```json
 {
@@ -130,11 +161,18 @@ Antwort:
 }
 ```
 
-- `gesamt` = Anzahl aller Treffer nach Filter, nicht nur der aktuellen Seite.
-- Seite außerhalb des Bereichs → `200` mit leerem `ergebnisse`, kein Fehler.
-- Leere Werte (`null`, `""`) stehen beim Sortieren immer am Ende.
+Sobald alle Aufrufer umgestellt und gemeinsam getestet sind, liefert `/api/buecher` nur noch die Listenantwort – das wird hier dann als Änderung vermerkt.
 
-**Frontend-Stand:** Suche, Filter, Sortierung und Pagination laufen bis B4 im Frontend (`frontend/src/api/buecher.js`, `BuecherListeView.vue`) mit genau diesen Parameternamen. Nach B4 wird dort auf die Listenantwort umgestellt.
+**Reihenfolge und Sortierregeln:**
+
+1. Erst filtern (`suchbegriff`, `genre`), dann sortieren, dann paginieren (`LIMIT`/`OFFSET`).
+2. `gesamt` = Anzahl aller Treffer **nach Filter, vor `LIMIT`/`OFFSET`**.
+3. `id` ist immer zweites Sortierkriterium, damit Seiten stabil bleiben.
+4. Leere Werte (`null`, `""`) stehen unabhängig von der Richtung immer am Ende.
+5. **Textsortierung:** ohne Groß-/Kleinschreibung (in SQLite `COLLATE NOCASE`). Umlaute und Zahlen in Texten werden dabei nicht „deutsch“ einsortiert. Das Frontend übernimmt nach B4 die Reihenfolge des Backends, statt selbst zu sortieren.
+6. Seite außerhalb des Bereichs → `200` mit leerem `ergebnisse`, kein Fehler.
+
+**Frontend-Stand (F2):** Die Liste schickt aktuell nur `suchbegriff` und `genre` an Flask und filtert zusätzlich selbst. `sortierung`, `richtung` und `seite` stehen nur in der Browser-URL und werden im Frontend ausgewertet (deutsche Sortierung mit numerischem Vergleich). Nach B4 werden die Frontend-Fallbacks in `frontend/src/api/buecher.js` und `BuecherListeView.vue` entfernt und die Listenantwort genutzt.
 
 ## 5. Fehlerformat
 
@@ -151,7 +189,7 @@ Jede Fehlerantwort hat denselben Aufbau:
 ```
 
 - `fehler` (Pflicht): kurze Meldung, wird im Frontend direkt angezeigt ✅
-- `felder` (optional, nur bei `400`): Fehler pro Formularfeld, damit das Frontend sie am Eingabefeld anzeigen kann 🆕 (B4)
+- `felder` (optional, nur bei `400`): Fehler pro Feld 🆕 (B4). Schlüssel sind Formularfelder **oder ungültige Query-Parameter**, z. B. `{ "sortierung": "unbekanntes Feld" }`.
 
 | Code | Wann |
 | --- | --- |
@@ -159,13 +197,20 @@ Jede Fehlerantwort hat denselben Aufbau:
 | `201` | Angelegt |
 | `204` | Gelöscht (leerer Body) |
 | `400` | Validierung fehlgeschlagen oder ungültiger Query-Parameter |
-| `404` | Ressource nicht gefunden |
-| `409` | Konflikt mit dem aktuellen Zustand (Buch hat aktive Ausleihe, schon ausgeliehen, schon zurückgegeben, max. Verlängerungen) |
+| `404` | Ressource oder Pfad nicht gefunden (immer als JSON) |
+| `405` | Methode für diesen Pfad nicht erlaubt (immer als JSON) |
+| `409` | Konflikt mit dem aktuellen Zustand (Buch hat offene Ausleihe, schon ausgeliehen, schon zurückgegeben, max. Verlängerungen) |
 | `500` | Unerwarteter Serverfehler – Frontend zeigt „Serverfehler … Läuft das Backend?“ |
 
-## 6. Offene Fragen an Sülo
+Das Frontend unterscheidet Fehler über den HTTP-Status (`ApiFehler.status` in `frontend/src/api/client.js`), nicht über den Meldungstext.
 
-1. **`verfuegbar` berechnen statt speichern?** Vorschlag: ja. In den aktuellen Mock-Daten ist „Der Zauberberg“ `verfuegbar: true`, obwohl Ausleihe #2 (Jonas Weber) aktiv ist. Mit Berechnung kann das nicht mehr passieren; das Formular würde die Checkbox dann entfernen.
-2. **`autor` als String oder als Objekt/ID?** Vorschlag: im Buch-JSON bleibt `autor` ein String (Anzeigename), zusätzlich `autor_id` sobald es die Tabelle gibt. So bricht das Frontend nicht.
-3. **Ausleihfrist und Verlängerung:** 28 Tage Frist, +14 Tage pro Verlängerung, max. 2 – passt das?
-4. **Sortierung im Backend** (`sortierung`/`richtung`) – mit B4 machbar, oder bleibt sie im Frontend?
+## 6. Entscheidungen
+
+Ursprünglich offene Fragen, beantwortet von Sülo im Review zu PR #2 (2026-12-02):
+
+| # | Frage | Entscheidung | Folge |
+| --- | --- | --- | --- |
+| 1 | `verfuegbar` berechnen statt speichern? | **Ja**, serverseitig aus offenen Ausleihen; überfällig bleibt offen bis zur Rückgabe | Backend B2; Frontend entfernt die Checkbox „Verfügbar“ aus dem Formular, sobald das Backend rechnet |
+| 2 | `autor` als String oder Objekt/ID? | **String bleibt** Anzeigename, `autor_id` kommt als Lesefeld dazu; `POST`/`PUT` weiter mit Namen | keine Änderung im Frontend nötig |
+| 3 | Ausleihfrist und Verlängerung? | **28 Kalendertage**, je Verlängerung **+14 ab bisheriger Frist**, **max. 2**, Fälligkeitstag inklusive, auch überfällige offene Ausleihen verlängerbar | Backend B3, Frontend F5 |
+| 4 | Sortierung im Backend? | **Ja, mit B4**: erst filtern und sortieren, dann paginieren; feste Feldliste, `id` als zweites Kriterium, leere Werte am Ende | Textsortierung siehe 4.5; Frontend stellt nach B4 um |
