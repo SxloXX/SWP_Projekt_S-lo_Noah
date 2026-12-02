@@ -27,16 +27,29 @@ Dieses Dokument übergibt den kompletten Projektstand an einen neuen Agenten ode
 | --- | --- | --- | --- | --- |
 | `main` | – | Release – Hash mit `git log` prüfen | Gerüst, Arbeitsteilung, Handoff | – |
 | `develop` | – | Integration – Hash mit `git log` prüfen | alles Gemergte | – |
-| `feature/frontend-api-binding` | `develop` | `4ae578e` | **F1 fertig** | [#1](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/1) → `develop` |
-| `feature/frontend-buch-liste` | F1 | `37c7df3` | **F2 fertig** | [#4](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/4) Draft → F1 |
-| `feature/frontend-buch-detail` | F1 | `b50ed73` | **F3 fertig** | [#5](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/5) Draft → F1 |
-| `docs/api-vertrag` | `develop` | `64dcfa8` | **API-Vertrag (Entwurf)** | [#2](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/2) → `develop` |
+| `feature/frontend-api-binding` | `develop` | `e352575` | **F1 fertig, Review-Fixes drin** | [#1](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/1) → `develop` |
+| `feature/frontend-buch-liste` | F1 | `1ac97f6` | **F2 fertig, Review-Fixes drin** | [#4](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/4) Draft → F1 |
+| `feature/frontend-buch-detail` | F1 | `93e60eb` | **F3 fertig, Review-Fixes drin** | [#5](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/5) Draft → F1 |
+| `docs/api-vertrag` | `develop` | `4ed0505` | **API-Vertrag, Review eingearbeitet** | [#2](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/2) → `develop` |
 | `docs/handoff` | `develop` | dieses Dokument | Handoff + Fortschritt | [#3](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/3) → `develop` |
 
-- F2 und F3 bauen auf F1 auf. **Merge-Reihenfolge:** F1 → dann F2 und F3 (vorher auf `develop` rebasen). Vertrag und Handoff unabhängig.
-- Geprüft mit `git merge-tree`: F2+F3, `develop`+F3 und `develop`+Vertrag mergen konfliktfrei. F3 setzt seine CSS-Ergänzungen deshalb bewusst in die Mitte von `style.css`, F2 hängt ans Ende an.
+- F2 und F3 bauen auf F1 auf. **Merge-Reihenfolge:** F1 → dann F2 und F3. Vertrag und Handoff unabhängig.
+- Seit dem Review werden Branches per **Merge** aktualisiert, nicht per Rebase (kein Force-Push, Review-Kommentare bleiben an ihren Zeilen): `develop` ist in F1 gemergt, F1 in F2 und F3.
+- Geprüft mit `git merge-tree`: F2+F3 und die Docs-Branches mergen konfliktfrei. F3 setzt seine CSS-Ergänzungen bewusst in die Mitte von `style.css`, F2 hängt ans Ende an.
 - Alle Branches sind gepusht. PRs #1–#5 am 2026-12-02 geöffnet (GitHub-Weboberfläche, `gh` fehlt), Reviewer überall SxloXX (Sülo). Noahs GitHub-Account: `noahbaumi08-boop`.
-- #4 und #5 sind Drafts gegen den F1-Branch: Nach dem Merge von #1 die Basis auf `develop` umstellen (bzw. F2/F3 auf `develop` rebasen) und „Ready for review“ setzen.
+- #4 und #5 sind Drafts gegen den F1-Branch: Nach dem Merge von #1 die Basis auf `develop` umstellen und „Ready for review“ setzen.
+
+### Review-Stand (2026-12-02)
+
+Sülo hat alle PRs mit seinem Agenten reviewt. Alle Punkte sind umgesetzt und gepusht; die Threads löst Sülo selbst auf.
+
+| PR | Urteil Sülo | Umgesetzt in |
+| --- | --- | --- |
+| [#1](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/1) F1 | Änderungen angefragt (4) | `eef75c6` Detail: veraltete Antworten verwerfen, 404 per Status (`ApiFehler`) · `e352575` Formular: Neuladen bei ID-Wechsel, Speichern nur für geladene ID |
+| [#2](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/2) Vertrag | Änderungen angefragt (9) + Antworten auf die offenen Fragen | `4ed0505` Entscheidungen, Fristen, Übergangsregel, Sortier- und Fehlerregeln |
+| [#3](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/3) Handoff | Kommentar (2) | dieser Commit: F2-Parameter präzisiert, Fortschritt als GitHub-Stand gekennzeichnet |
+| [#4](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/4) F2 | Kommentar (2) | `1ac97f6` nur neueste Suchantwort übernehmen, doppelte URL-Parameter normalisieren |
+| [#5](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/5) F3 | Kommentar (2) | `93e60eb` (Merge von F1) Bearbeiten/Löschen nur für das Buch der aktuellen Route, Historie mit erfasster ID |
 
 ## 4. Was heute gemacht wurde
 
@@ -77,8 +90,9 @@ Alle Zustände stehen in der URL: `?suchbegriff=&genre=&sortierung=&richtung=ab&
 ## 5. Entscheidungen und Fallen
 
 - **`USE_MOCK = false`** ist der Standard ab F1. Ohne laufendes Backend zeigen alle Seiten „Serverfehler … Läuft das Backend?“ → Backend starten oder kurz `USE_MOCK = true` setzen.
-- **Filter/Pagination laufen bis B4 im Frontend.** Die Parameter werden schon ans Backend geschickt; nach B4 die Fallbacks in `buecher.js` und `BuecherListeView.vue` entfernen und auf die Listenantwort umstellen.
-- **Bekannter Daten-Bug (Backend):** In `backend/api/data.py` ist „Der Zauberberg“ `verfuegbar: true`, obwohl Ausleihe #2 aktiv ist. Vorschlag im Vertrag: `verfuegbar` berechnen. Noch nicht an Sülo gemeldet.
+- **Filter/Pagination laufen bis B4 im Frontend.** F2 schickt aktuell **nur `suchbegriff` und `genre`** an Flask (und filtert zusätzlich selbst). `sortierung`, `richtung` und `seite` stehen nur in der Browser-URL und werden lokal ausgewertet. Nach B4 die Fallbacks in `buecher.js` und `BuecherListeView.vue` entfernen und auf die Listenantwort umstellen (Übergangsregel: `docs/API_VERTRAG.md`, Abschnitt 4).
+- **Bekannter Daten-Bug (Backend):** In `backend/api/data.py` ist „Der Zauberberg“ `verfuegbar: true`, obwohl die Ausleihe von Jonas Weber offen ist. Entschieden: `verfuegbar` wird künftig berechnet (Vertrag, Abschnitt 6). Sülo ist informiert.
+- **Fehler unterscheiden:** Views prüfen den HTTP-Status (`istNichtGefunden()` aus `src/api/client.js`), nie den Meldungstext.
 - **`python`** gibt es auf diesem Rechner nicht → **`py`** (Python 3.14). `backend/.venv` ist angelegt (in `.gitignore`).
 - **`.claude/launch.json`** liegt untracked im Repo (Startbefehle für die Preview) – nicht committen; ggf. `.claude/` in `.gitignore` aufnehmen.
 - **`gh`** ist nicht installiert → PRs über die GitHub-Weboberfläche.
@@ -88,17 +102,20 @@ Alle Zustände stehen in der URL: `?suchbegriff=&genre=&sortierung=&richtung=ab&
 
 | Aufgabe | Abhängig von | ca. Aufwand |
 | --- | --- | --- |
-| Sülo anschreiben: Reviews #1–#5, offene Fragen im Vertrag, `DATENMODELL.md`, Zauberberg-Bug | – | 5 min |
+| Sülo um erneutes Review von #1–#5 bitten (Fixes sind gepusht) | – | 5 min |
 | Nach Merge von #1: #4/#5 auf `develop` umstellen und aus Draft holen | Sülos Review | 10 min |
 | **F4 Formulare:** Validierung pro Feld (ISBN, Jahr), Backend-`felder`-Fehler am Feld anzeigen | Vertrag (Fehlerformat) | 45–60 min |
 | **F5 Ausleihen-UI:** ausleihen, zurückgeben, verlängern | Sülos B3 | 3 h |
 | **F6 Design/UX:** Tabelle responsive (läuft bei schmalem Fenster über), Barrierefreiheit | – | 2–4 h |
-| Nach B4: Listenantwort statt Frontend-Filter | Sülos B4 | 30 min |
+| Checkbox „Verfügbar“ aus dem Formular entfernen | Sülos B2 (berechnetes `verfuegbar`) | 15 min |
+| Nach B4: Listenantwort statt Frontend-Filter, Sortierung vom Backend übernehmen | Sülos B4 | 30–45 min |
 
 ## 7. Offene Aufgaben – Sülo (Backend)
 
-- Phase 0: `docs/DATENMODELL.md`, Review von `docs/API_VERTRAG.md` (offene Fragen in Abschnitt 6 dort)
-- B1–B6 aus `docs/ARBEITSTEILUNG.md` – noch keiner begonnen
+- Laut Sülo sind **B1–B5 bei ihm lokal committed, aber noch nicht gepusht** → pushen und PRs nach `develop` öffnen, damit Noah reviewen und darauf aufbauen kann
+- Phase 0: `docs/DATENMODELL.md` (inkl. eindeutigem Teilindex „eine offene Ausleihe pro Buch“)
+- Erneutes Review der gefixten PRs #1–#5
+- B6 (Auth, optional)
 
 ## 8. Workflow und Reviews
 

@@ -73,19 +73,20 @@ Als Startpunkt dient der vorhandene Branch `feature/backend-flask-api`; neue Pak
 
 ## Fortschritt
 
-Stand: 2026-12-02 · Details und Commits in `docs/HANDOFF.md`
+**Stand auf GitHub** (gepushte Branches und PRs), 2026-12-02 · Lokale, noch nicht gepushte Arbeit ist hier nicht erfasst · Details in `docs/HANDOFF.md`
 
 | Paket | Wer | Status | Branch |
 | --- | --- | --- | --- |
-| Phase 0 API-Vertrag | Noah | 🟡 Entwurf, Review durch Sülo offen (#2) | `docs/api-vertrag` |
+| Phase 0 API-Vertrag | Noah | 🟡 Review eingearbeitet, erneutes Review offen (#2) | `docs/api-vertrag` |
 | Phase 0 Datenmodell | Sülo | ⚪ offen | – |
-| F1 API-Client | Noah | 🟢 fertig, Review offen (#1) | `feature/frontend-api-binding` |
-| F2 Listenansicht | Noah | 🟢 fertig (Filter/Pagination bis B4 im Frontend), Draft #4 | `feature/frontend-buch-liste` |
-| F3 Detailansicht | Noah | 🟢 fertig, Draft #5 | `feature/frontend-buch-detail` |
+| F1 API-Client | Noah | 🟢 fertig, Review-Fixes gepusht (#1) | `feature/frontend-api-binding` |
+| F2 Listenansicht | Noah | 🟢 fertig (Filter/Pagination bis B4 im Frontend), Review-Fixes gepusht, Draft #4 | `feature/frontend-buch-liste` |
+| F3 Detailansicht | Noah | 🟢 fertig, Review-Fixes gepusht, Draft #5 | `feature/frontend-buch-detail` |
 | F4 Formulare | Noah | ⚪ offen | – |
 | F5 Ausleihen-UI | Noah | ⚪ wartet auf B3 | – |
 | F6 Design/UX | Noah | ⚪ offen | – |
-| B1–B6 | Sülo | ⚪ offen | – |
+| B1–B5 | Sülo | 🟡 laut Sülo lokal committed, noch nicht auf GitHub | – |
+| B6 Auth (optional) | Sülo | ⚪ offen | – |
 
 ## Gemeinsame Regeln
 
