@@ -1,6 +1,6 @@
 # API-Vertrag – Bücherei-Portal
 
-Stand: 2026-12-02 · **Entwurf von Noah, Review von Sülo eingearbeitet (PR #2)**
+Stand: 2026-12-02 · **Entwurf von Noah, Reviews von Sülo eingearbeitet (PR #2)**
 
 Dieses Dokument legt fest, wie Frontend (Vue) und Backend (Flask) miteinander sprechen. Beide Seiten bauen gegen diesen Vertrag; Änderungen nur per PR mit Review des anderen. Das Datenmodell selbst (Tabellen, Beziehungen, Migrationen) beschreibt Sülo in `docs/DATENMODELL.md`.
 
@@ -12,7 +12,8 @@ Legende: ✅ = so schon im Backend umgesetzt (Stand GitHub `develop`) · 🆕 = 
 - Format: JSON, UTF-8, Feldnamen in `snake_case` auf Deutsch ohne Umlaute (`erscheinungsjahr`, `rueckgabe_am`)
 - Datumsfelder: ISO-Format `YYYY-MM-DD` als String
 - IDs: positive Ganzzahlen, vom Backend vergeben
-- **Jede** Antwort unter `/api` ist JSON – auch Routingfehler wie unbekannte Pfade (`404`) oder falsche Methode (`405`). Dafür braucht Flask eigene Error-Handler 🆕 (B4)
+- Antworten unter `/api` haben einen JSON-Body – **Ausnahme: `204 No Content` hat einen leeren Body** (z. B. nach `DELETE`).
+- Auch API-Fehler sind JSON im Fehlerformat (Abschnitt 5), einschließlich Routingfehlern wie unbekannter Pfad (`404`) oder falscher Methode (`405`). Dafür braucht Flask eigene Error-Handler 🆕 (B4)
 
 ## 2. Ressourcen
 
@@ -169,7 +170,7 @@ Sobald alle Aufrufer umgestellt und gemeinsam getestet sind, liefert `/api/buech
 2. `gesamt` = Anzahl aller Treffer **nach Filter, vor `LIMIT`/`OFFSET`**.
 3. `id` ist immer zweites Sortierkriterium, damit Seiten stabil bleiben.
 4. Leere Werte (`null`, `""`) stehen unabhängig von der Richtung immer am Ende.
-5. **Textsortierung:** ohne Groß-/Kleinschreibung (in SQLite `COLLATE NOCASE`). Umlaute und Zahlen in Texten werden dabei nicht „deutsch“ einsortiert. Das Frontend übernimmt nach B4 die Reihenfolge des Backends, statt selbst zu sortieren.
+5. **Textsortierung:** mit SQLite `COLLATE NOCASE`. Das behandelt **nur ASCII-Buchstaben** (A–Z / a–z) ohne Groß-/Kleinschreibung; Umlaute (Ä/ä, Ö/ö, Ü/ü) und ß werden nach ihrem Zeichenwert verglichen, und Zahlen in Texten werden nicht numerisch sortiert. Das ist so gewollt: Das Frontend übernimmt nach B4 die Reihenfolge des Backends, statt selbst „deutsch“ zu sortieren.
 6. Seite außerhalb des Bereichs → `200` mit leerem `ergebnisse`, kein Fehler.
 
 **Frontend-Stand (F2):** Die Liste schickt aktuell nur `suchbegriff` und `genre` an Flask und filtert zusätzlich selbst. `sortierung`, `richtung` und `seite` stehen nur in der Browser-URL und werden im Frontend ausgewertet (deutsche Sortierung mit numerischem Vergleich). Nach B4 werden die Frontend-Fallbacks in `frontend/src/api/buecher.js` und `BuecherListeView.vue` entfernt und die Listenantwort genutzt.
