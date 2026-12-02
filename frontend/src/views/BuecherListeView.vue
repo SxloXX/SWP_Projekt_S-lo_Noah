@@ -12,10 +12,18 @@ const genres = ref([])
 const laden = ref(true)
 const fehler = ref('')
 
+// Ein Query-Parameter kann laut Vue Router ein String, ein Array (bei
+// doppelten Werten wie ?suchbegriff=a&suchbegriff=b) oder null sein.
+// Festgelegt: Bei doppelten Werten gilt der erste; die URL wird bereinigt.
+function queryText(wert) {
+  const erster = Array.isArray(wert) ? wert.find((w) => w != null) : wert
+  return typeof erster === 'string' ? erster.trim() : ''
+}
+
 // Filter leben in der URL (?suchbegriff=&genre=), damit Links und der
 // Zurück-Button den Zustand der Liste behalten.
-const suchbegriff = computed(() => route.query.suchbegriff ?? '')
-const genre = computed(() => route.query.genre ?? '')
+const suchbegriff = computed(() => queryText(route.query.suchbegriff))
+const genre = computed(() => queryText(route.query.genre))
 const suchEingabe = ref(suchbegriff.value)
 const filterAktiv = computed(() => Boolean(suchbegriff.value || genre.value))
 
@@ -27,12 +35,13 @@ const SPALTEN = [
   { feld: 'genre', titel: 'Genre' },
   { feld: 'erscheinungsjahr', titel: 'Jahr' },
 ]
-const sortierung = computed(() =>
-  SPALTEN.some((spalte) => spalte.feld === route.query.sortierung)
-    ? route.query.sortierung
-    : 'id',
+const sortierung = computed(() => {
+  const feld = queryText(route.query.sortierung)
+  return SPALTEN.some((spalte) => spalte.feld === feld) ? feld : 'id'
+})
+const richtung = computed(() =>
+  queryText(route.query.richtung) === 'ab' ? 'ab' : 'auf',
 )
-const richtung = computed(() => (route.query.richtung === 'ab' ? 'ab' : 'auf'))
 
 const istLeer = (wert) => wert === null || wert === undefined || wert === ''
 
@@ -56,7 +65,7 @@ const seitenAnzahl = computed(() =>
   Math.max(1, Math.ceil(sortierteBuecher.value.length / PRO_SEITE)),
 )
 const seite = computed(() => {
-  const wert = Number.parseInt(route.query.seite, 10)
+  const wert = Number.parseInt(queryText(route.query.seite), 10)
   if (!Number.isFinite(wert) || wert < 1) return 1
   return Math.min(wert, seitenAnzahl.value)
 })
@@ -114,20 +123,43 @@ function filterZuruecksetzen() {
   setzeQuery({ suchbegriff: '', genre: '' })
 }
 
+// Zählt die Ladevorgänge. Nur die Antwort der neuesten Abfrage wird
+// übernommen – eine langsame ältere Suche überschreibt die Liste nicht mehr.
+let letzteAnfrage = 0
+
 async function ladenBuecher() {
+  const anfrage = ++letzteAnfrage
   laden.value = true
   fehler.value = ''
   try {
-    buecher.value = await ladeBuecher({
+    const ergebnis = await ladeBuecher({
       suchbegriff: suchbegriff.value,
       genre: genre.value,
     })
+    if (anfrage !== letzteAnfrage) return
+    buecher.value = ergebnis
   } catch (error) {
+    if (anfrage !== letzteAnfrage) return
     fehler.value = error.message || 'Bücher konnten nicht geladen werden.'
   } finally {
-    laden.value = false
+    if (anfrage === letzteAnfrage) laden.value = false
   }
 }
+
+// Doppelte Parameter aus geteilten Links auf den ersten Wert reduzieren.
+watch(
+  () => route.query,
+  (query) => {
+    if (!Object.values(query).some(Array.isArray)) return
+    const bereinigt = {}
+    for (const [schluessel, wert] of Object.entries(query)) {
+      const text = queryText(wert)
+      if (text) bereinigt[schluessel] = text
+    }
+    router.replace({ query: bereinigt })
+  },
+  { immediate: true },
+)
 
 async function ladenGenres() {
   try {

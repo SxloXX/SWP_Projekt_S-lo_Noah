@@ -68,7 +68,8 @@ function kopie(element) {
 
 function suchbegriffPasst(buch, suchbegriff) {
   if (!suchbegriff) return true
-  const begriff = suchbegriff.trim().toLocaleLowerCase('de')
+  // String(): robust, falls doch ein Nicht-String ankommt.
+  const begriff = String(suchbegriff).trim().toLocaleLowerCase('de')
   return (
     buch.titel.toLocaleLowerCase('de').includes(begriff) ||
     buch.autor.toLocaleLowerCase('de').includes(begriff)
