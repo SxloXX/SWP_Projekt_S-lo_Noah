@@ -48,11 +48,28 @@ async function ladenBuch() {
   buch.value = null
   ausleihen.value = []
 
+  // Beide Requests laufen parallel, werden aber getrennt ausgewertet:
+  // „nicht gefunden“ gilt nur für einen 404 beim Buch selbst. Ein 404 von
+  // /api/ausleihen (z. B. Route fehlt) ist ein normaler Ladefehler.
+  const buchAnfrage = ladeBuch(buchId).then(
+    (wert) => ({ wert }),
+    (fehlerBuch) => ({ fehlerBuch }),
+  )
+  const ausleihenAnfrage = ladeAusleihen()
+
   try {
-    const [geladenesBuch, alleAusleihen] = await Promise.all([
-      ladeBuch(buchId),
-      ladeAusleihen(),
-    ])
+    const { wert: geladenesBuch, fehlerBuch } = await buchAnfrage
+    if (fehlerBuch) {
+      ausleihenAnfrage.catch(() => {}) // Ergebnis wird nicht mehr gebraucht
+      if (anfrage !== letzteAnfrage) return
+      if (istNichtGefunden(fehlerBuch)) {
+        nichtGefunden.value = true
+      } else {
+        fehler.value = fehlerBuch.message || 'Buch konnte nicht geladen werden.'
+      }
+      return
+    }
+    const alleAusleihen = await ausleihenAnfrage
     if (anfrage !== letzteAnfrage) return
     buch.value = geladenesBuch
     // Historie mit derselben, beim Start erfassten ID filtern.
@@ -62,12 +79,9 @@ async function ladenBuch() {
       .sort((a, b) => b.ausgeliehen_am.localeCompare(a.ausgeliehen_am))
       .map((ausleihe) => ({ ...ausleihe, status: ausleihStatus(ausleihe) }))
   } catch (error) {
+    // Nur noch Fehler beim Laden der Ausleihen landen hier.
     if (anfrage !== letzteAnfrage) return
-    if (istNichtGefunden(error)) {
-      nichtGefunden.value = true
-    } else {
-      fehler.value = error.message || 'Buch konnte nicht geladen werden.'
-    }
+    fehler.value = error.message || 'Ausleihen konnten nicht geladen werden.'
   } finally {
     if (anfrage === letzteAnfrage) laden.value = false
   }
