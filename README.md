@@ -82,7 +82,7 @@ Der Vite-Proxy leitet `/api`-Requests an `http://localhost:5000` weiter. Das Fro
 - `fix/*` – Bugfixes
 - `docs/*` – reine Dokumentationsänderungen
 
-Details stehen in [CONTRIBUTING.md](CONTRIBUTING.md). Die konkrete Aufteilung auf die beiden Developer (Noah = Frontend/Design, Sülo = Backend/Daten) steht in [docs/ARBEITSTEILUNG.md](docs/ARBEITSTEILUNG.md).
+Details stehen in [CONTRIBUTING.md](CONTRIBUTING.md). Die konkrete Aufteilung auf die beiden Developer (Noah = Frontend/Design, Sülo = Backend/Daten) steht in [docs/ARBEITSTEILUNG.md](docs/ARBEITSTEILUNG.md). Für einen vollständigen Standesüberblick bei einem Agentenwechsel: [docs/HANDOFF.md](docs/HANDOFF.md).
 
 ## Offene Punkte
 

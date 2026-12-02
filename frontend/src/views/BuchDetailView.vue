@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue'
 import StatusBadge from '../components/StatusBadge.vue'
 import { ladeAusleihen, ladeBuch } from '../api/buecher'
+import { istNichtGefunden } from '../api/client'
 
 const props = defineProps({
   id: {
@@ -13,25 +14,42 @@ const props = defineProps({
 const buch = ref(null)
 const ausleihen = ref([])
 const laden = ref(true)
+const nichtGefunden = ref(false)
 const fehler = ref('')
 
+// Zählt die Ladevorgänge. Nur die Antwort des neuesten Vorgangs wird
+// übernommen – eine verspätete Antwort für eine vorige ID wird verworfen.
+let letzteAnfrage = 0
+
 async function ladenBuch() {
+  const anfrage = ++letzteAnfrage
+  const buchId = Number(props.id)
+
   laden.value = true
+  nichtGefunden.value = false
   fehler.value = ''
+  buch.value = null
+  ausleihen.value = []
+
   try {
     const [geladenesBuch, alleAusleihen] = await Promise.all([
-      ladeBuch(props.id),
+      ladeBuch(buchId),
       ladeAusleihen(),
     ])
+    if (anfrage !== letzteAnfrage) return
     buch.value = geladenesBuch
     ausleihen.value = alleAusleihen.filter(
-      (ausleihe) => ausleihe.buch_id === Number(props.id),
+      (ausleihe) => ausleihe.buch_id === buchId,
     )
   } catch (error) {
-    buch.value = null
-    fehler.value = error.message || 'Buch konnte nicht geladen werden.'
+    if (anfrage !== letzteAnfrage) return
+    if (istNichtGefunden(error)) {
+      nichtGefunden.value = true
+    } else {
+      fehler.value = error.message || 'Buch konnte nicht geladen werden.'
+    }
   } finally {
-    laden.value = false
+    if (anfrage === letzteAnfrage) laden.value = false
   }
 }
 
@@ -86,11 +104,20 @@ watch(() => props.id, ladenBuch, { immediate: true })
     </div>
   </section>
 
-  <section v-else class="karte">
+  <section v-else-if="nichtGefunden" class="karte">
     <h1>Buch nicht gefunden</h1>
-    <p v-if="fehler && fehler !== 'Buch nicht gefunden'" class="fehler">
-      {{ fehler }}
-    </p>
+    <p>Ein Buch mit der ID {{ id }} gibt es nicht (mehr).</p>
     <RouterLink to="/buecher">Zurück zur Bücherliste</RouterLink>
+  </section>
+
+  <section v-else class="karte">
+    <h1>Buch konnte nicht geladen werden</h1>
+    <p class="fehler">{{ fehler }}</p>
+    <div class="formular-aktionen">
+      <button type="button" class="button" @click="ladenBuch">
+        Erneut versuchen
+      </button>
+      <RouterLink to="/buecher" class="button">Zurück zur Bücherliste</RouterLink>
+    </div>
   </section>
 </template>
