@@ -1,6 +1,6 @@
 # Agent-Übergabe – Bücherei-Portal
 
-Stand: 2026-11-26 (Abend)
+Stand: 2026-12-02
 
 Dieses Dokument übergibt den kompletten Projektstand an einen neuen Agenten oder an Sülo. Bitte zusätzlich `README.md`, `CONTRIBUTING.md`, `docs/ARBEITSTEILUNG.md` und – sobald gemergt – `docs/API_VERTRAG.md` lesen.
 
@@ -23,19 +23,20 @@ Dieses Dokument übergibt den kompletten Projektstand an einen neuen Agenten ode
 
 ## 3. Branch-Stand
 
-| Branch | Basis | Stand | Inhalt | Gepusht |
+| Branch | Basis | Stand | Inhalt | PR |
 | --- | --- | --- | --- | --- |
-| `main` | – | Release – Hash mit `git log` prüfen | Gerüst, Arbeitsteilung, Handoff | ja |
-| `develop` | – | Integration – Hash mit `git log` prüfen | alles Gemergte | ja |
-| `feature/frontend-api-binding` | `develop` | `4ae578e` | **F1 fertig** | ja |
-| `feature/frontend-buch-liste` | F1 | `37c7df3` | **F2 fertig** | ja |
-| `feature/frontend-buch-detail` | F1 | `b50ed73` | **F3 fertig** | ja |
-| `docs/api-vertrag` | `develop` | `64dcfa8` | **API-Vertrag (Entwurf)** | ja |
-| `docs/handoff` | `develop` | dieses Dokument | Handoff + Fortschritt | ja |
+| `main` | – | Release – Hash mit `git log` prüfen | Gerüst, Arbeitsteilung, Handoff | – |
+| `develop` | – | Integration – Hash mit `git log` prüfen | alles Gemergte | – |
+| `feature/frontend-api-binding` | `develop` | `4ae578e` | **F1 fertig** | [#1](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/1) → `develop` |
+| `feature/frontend-buch-liste` | F1 | `37c7df3` | **F2 fertig** | [#4](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/4) Draft → F1 |
+| `feature/frontend-buch-detail` | F1 | `b50ed73` | **F3 fertig** | [#5](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/5) Draft → F1 |
+| `docs/api-vertrag` | `develop` | `64dcfa8` | **API-Vertrag (Entwurf)** | [#2](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/2) → `develop` |
+| `docs/handoff` | `develop` | dieses Dokument | Handoff + Fortschritt | [#3](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/3) → `develop` |
 
 - F2 und F3 bauen auf F1 auf. **Merge-Reihenfolge:** F1 → dann F2 und F3 (vorher auf `develop` rebasen). Vertrag und Handoff unabhängig.
 - Geprüft mit `git merge-tree`: F2+F3, `develop`+F3 und `develop`+Vertrag mergen konfliktfrei. F3 setzt seine CSS-Ergänzungen deshalb bewusst in die Mitte von `style.css`, F2 hängt ans Ende an.
-- Alle Branches sind gepusht (2026-11-26). **PRs nach `develop` sind noch zu öffnen** (GitHub-Weboberfläche, `gh` fehlt) – Reviewer: Sülo.
+- Alle Branches sind gepusht. PRs #1–#5 am 2026-12-02 geöffnet (GitHub-Weboberfläche, `gh` fehlt), Reviewer überall SxloXX (Sülo). Noahs GitHub-Account: `noahbaumi08-boop`.
+- #4 und #5 sind Drafts gegen den F1-Branch: Nach dem Merge von #1 die Basis auf `develop` umstellen (bzw. F2/F3 auf `develop` rebasen) und „Ready for review“ setzen.
 
 ## 4. Was heute gemacht wurde
 
@@ -87,8 +88,8 @@ Alle Zustände stehen in der URL: `?suchbegriff=&genre=&sortierung=&richtung=ab&
 
 | Aufgabe | Abhängig von | ca. Aufwand |
 | --- | --- | --- |
-| PRs öffnen: F1, Vertrag, Handoff; danach F2, F3 (nach F1-Merge auf `develop` rebasen) | – | 10 min |
-| Sülo: Vertrag reviewen lassen, Zauberberg-Bug melden | – | 5 min |
+| Sülo anschreiben: Reviews #1–#5, offene Fragen im Vertrag, `DATENMODELL.md`, Zauberberg-Bug | – | 5 min |
+| Nach Merge von #1: #4/#5 auf `develop` umstellen und aus Draft holen | Sülos Review | 10 min |
 | **F4 Formulare:** Validierung pro Feld (ISBN, Jahr), Backend-`felder`-Fehler am Feld anzeigen | Vertrag (Fehlerformat) | 45–60 min |
 | **F5 Ausleihen-UI:** ausleihen, zurückgeben, verlängern | Sülos B3 | 3 h |
 | **F6 Design/UX:** Tabelle responsive (läuft bei schmalem Fenster über), Barrierefreiheit | – | 2–4 h |
