@@ -1,8 +1,11 @@
 """Einstiegspunkt für den Flask-Webserver des Bücherei-Portals."""
 
-from flask import Flask, g
+from flask import Flask, g, request
 from flask_cors import CORS
 from sqlalchemy.orm import Session
+from werkzeug.exceptions import HTTPException
+
+from api import fehler
 
 from api.ausleihen import ausleihen_api
 from api.routes import api
@@ -28,6 +31,22 @@ def create_app(config=None) -> Flask:
         session = g.pop("db", None)
         if session is not None:
             session.close()
+
+    @app.errorhandler(HTTPException)
+    def http_fehler(error):
+        if request.path != "/api" and not request.path.startswith("/api/"):
+            return error
+
+        meldungen = {
+            404: "Ressource nicht gefunden",
+            405: "Methode nicht erlaubt",
+            500: "Interner Serverfehler",
+        }
+        original = error.get_response()
+        antwort, _ = fehler(meldungen.get(error.code, error.name), error.code)
+        original.set_data(antwort.get_data())
+        original.content_type = antwort.content_type
+        return original
 
     CORS(app)  # erlaubt dem Vue-Dev-Server (localhost:5173) den Zugriff
     app.register_blueprint(api)
