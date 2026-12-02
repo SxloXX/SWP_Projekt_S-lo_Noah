@@ -265,6 +265,10 @@ a {
   gap: 0.75rem;
 }
 
+.formular-aktionen--abstand {
+  margin-top: 1rem;
+}
+
 .fehler.fehler--abstand {
   margin-bottom: 1.25rem;
 }
