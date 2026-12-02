@@ -28,8 +28,8 @@ Dieses Dokument übergibt den kompletten Projektstand an einen neuen Agenten ode
 | `main` | – | Release – Hash mit `git log` prüfen | Gerüst, Arbeitsteilung, Handoff | – |
 | `develop` | – | Integration – Hash mit `git log` prüfen | alles Gemergte | – |
 | `feature/frontend-api-binding` | `develop` | `e352575` | **F1 – in `develop` gemergt** | [#1](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/1) ✅ gemergt |
-| `feature/frontend-buch-liste` | F1 + `develop` | `c55b63a` | **F2 fertig, 2. Review-Runde eingearbeitet** | [#4](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/4) Draft, Basis noch F1-Branch |
-| `feature/frontend-buch-detail` | F1 + `develop` | `7847329` | **F3 fertig, von Sülo bestätigt** | [#5](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/5) Draft, Basis noch F1-Branch |
+| `feature/frontend-buch-liste` | `develop` | `c55b63a` | **F2 fertig, 2. Review-Runde eingearbeitet** | [#4](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/4) → `develop`, bereit fürs Review |
+| `feature/frontend-buch-detail` | `develop` | `7847329` | **F3 fertig, von Sülo bestätigt** | [#5](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/5) → `develop`, bereit fürs Review |
 | `docs/api-vertrag` | `develop` | `222dbf7` | **API-Vertrag, 2. Review-Runde eingearbeitet** | [#2](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/2) → `develop` |
 | `docs/handoff` | `develop` | dieses Dokument | Handoff + Fortschritt | [#3](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/3) ✅ gemergt · Folge-PR für dieses Update |
 | `feature/backend-datenmodell` | `develop` | – | B1 Datenmodell, Migration, Seed, `docs/DATENMODELL.md` (Sülo) | [#6](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/6) Review durch Noah offen |
@@ -43,7 +43,7 @@ Dieses Dokument übergibt den kompletten Projektstand an einen neuen Agenten ode
 - Geprüft mit `git merge-tree`: F2+F3 und die Docs-Branches mergen konfliktfrei. F3 setzt seine CSS-Ergänzungen bewusst in die Mitte von `style.css`, F2 hängt ans Ende an.
 - Alle Branches sind gepusht. PRs #1–#5 am 2026-12-02 geöffnet (GitHub-Weboberfläche, `gh` fehlt), Reviewer überall SxloXX (Sülo). Noahs GitHub-Account: `noahbaumi08-boop`.
 - #1 und #3 hat Sülo am 2026-12-02 mit Merge-Commit nach `develop` gemergt. `develop` ist danach in F2 und F3 gemergt.
-- **#4 und #5 zeigen noch auf den F1-Branch.** Die Basis muss in der GitHub-Weboberfläche auf `develop` umgestellt werden (Agent konnte das Dropdown im neuen PR-Layout nicht bedienen), danach „Ready for review“. Vorher nicht mergen – sonst landet der Code im alten F1-Branch.
+- #4 und #5 zeigen seit 2026-12-02 auf `develop` (von Noah in der Weboberfläche umgestellt – das Basis-Dropdown im neuen PR-Layout ließ sich vom Agenten nicht bedienen) und sind „Ready for review“. Beim Merge wieder **Merge-Commit** verwenden.
 - Die Backend-Branches B1–B5 bauen aufeinander auf (Basis laut Stand der Pushes; vor dem Review prüfen).
 
 ### Review-Stand (2026-12-02)
@@ -117,7 +117,6 @@ Alle Zustände stehen in der URL: `?suchbegriff=&genre=&sortierung=&richtung=ab&
 
 | Aufgabe | Abhängig von | ca. Aufwand |
 | --- | --- | --- |
-| **#4 und #5: Basis auf `develop` umstellen** (GitHub-Weboberfläche) und „Ready for review“ | – | 5 min |
 | **Sülos Backend-PRs #6–#10 reviewen** (Reihenfolge B1 → B5) | – | 1–2 h |
 | **F4 Formulare:** Validierung pro Feld (ISBN, Jahr), Backend-`felder`-Fehler am Feld anzeigen | Vertrag (Fehlerformat) | 45–60 min |
 | **F5 Ausleihen-UI:** ausleihen, zurückgeben, verlängern | Sülos B3 | 3 h |
