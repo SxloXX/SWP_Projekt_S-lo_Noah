@@ -1,15 +1,17 @@
 /**
- * Mock-Store als Platzhalter für die spätere Datenbindung.
+ * Datenzugriff für das Bücherei-Portal.
  *
- * TODO: Die Funktionen durch HTTP-Calls auf die Flask-API ersetzen:
- *   GET    /api/buecher
- *   GET    /api/buecher/:id
- *   POST   /api/buecher
- *   PUT    /api/buecher/:id
- *   DELETE /api/buecher/:id
- * Der Vite-Proxy leitet /api bereits an http://localhost:5000 weiter.
+ * Es gibt zwei Betriebsarten:
+ * - USE_MOCK = true: lokale Mock-Daten (zum Arbeiten ohne laufendes Backend)
+ * - USE_MOCK = false: HTTP-Calls gegen die Flask-API über src/api/client.js
+ *
+ * Alle Views greifen nur über die async-Funktionen (ladeBuecher, ladeBuch, ...)
+ * auf Daten zu und funktionieren deshalb in beiden Betriebsarten.
  */
-import { computed, reactive } from 'vue'
+import { reactive } from 'vue'
+import { ApiFehler, request } from './client'
+
+export const USE_MOCK = false
 
 const state = reactive({
   buecher: [
@@ -60,14 +62,49 @@ const state = reactive({
   naechsteId: 4,
 })
 
-export function useBuecher() {
-  const alleBuecher = computed(() => state.buecher)
+function kopie(element) {
+  return element ? { ...element } : null
+}
 
-  function buchNachId(id) {
-    return state.buecher.find((buch) => buch.id === Number(id))
+function suchbegriffPasst(buch, suchbegriff) {
+  if (!suchbegriff) return true
+  const begriff = suchbegriff.toLocaleLowerCase('de')
+  return (
+    buch.titel.toLocaleLowerCase('de').includes(begriff) ||
+    buch.autor.toLocaleLowerCase('de').includes(begriff)
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Neue Schnittstelle: async, mit Mock-Fallback
+// ---------------------------------------------------------------------------
+
+export async function ladeBuecher(params = {}) {
+  if (USE_MOCK) {
+    return state.buecher
+      .filter((buch) => suchbegriffPasst(buch, params.suchbegriff))
+      .filter((buch) => !params.genre || buch.genre === params.genre)
+      .map(kopie)
   }
 
-  function buchAnlegen(daten) {
+  const abfrage = new URLSearchParams()
+  if (params.suchbegriff) abfrage.set('suchbegriff', params.suchbegriff)
+  if (params.genre) abfrage.set('genre', params.genre)
+  const query = abfrage.toString()
+  return request(`/buecher${query ? `?${query}` : ''}`)
+}
+
+export async function ladeBuch(id) {
+  if (USE_MOCK) {
+    const buch = state.buecher.find((eintrag) => eintrag.id === Number(id))
+    if (!buch) throw new ApiFehler('Buch nicht gefunden', 404)
+    return kopie(buch)
+  }
+  return request(`/buecher/${id}`)
+}
+
+export async function legeBuchAn(daten) {
+  if (USE_MOCK) {
     const buch = {
       id: state.naechsteId++,
       titel: daten.titel,
@@ -78,30 +115,38 @@ export function useBuecher() {
       verfuegbar: daten.verfuegbar ?? true,
     }
     state.buecher.push(buch)
-    return buch
+    return kopie(buch)
   }
-
-  function buchAendern(id, daten) {
-    const buch = buchNachId(id)
-    if (!buch) return null
-    Object.assign(buch, daten)
-    return buch
-  }
-
-  function buchLoeschen(id) {
-    const index = state.buecher.findIndex((buch) => buch.id === Number(id))
-    if (index !== -1) state.buecher.splice(index, 1)
-  }
-
-  return { alleBuecher, buchNachId, buchAnlegen, buchAendern, buchLoeschen }
+  return request('/buecher', {
+    method: 'POST',
+    body: JSON.stringify(daten),
+  })
 }
 
-export function useAusleihen() {
-  const alleAusleihen = computed(() => state.ausleihen)
-
-  function ausleihenFuerBuch(buchId) {
-    return state.ausleihen.filter((ausleihe) => ausleihe.buch_id === Number(buchId))
+export async function aendereBuch(id, daten) {
+  if (USE_MOCK) {
+    const buch = state.buecher.find((eintrag) => eintrag.id === Number(id))
+    if (!buch) throw new ApiFehler('Buch nicht gefunden', 404)
+    Object.assign(buch, daten)
+    return kopie(buch)
   }
+  return request(`/buecher/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(daten),
+  })
+}
 
-  return { alleAusleihen, ausleihenFuerBuch }
+export async function loescheBuch(id) {
+  if (USE_MOCK) {
+    const index = state.buecher.findIndex((eintrag) => eintrag.id === Number(id))
+    if (index === -1) throw new ApiFehler('Buch nicht gefunden', 404)
+    state.buecher.splice(index, 1)
+    return null
+  }
+  return request(`/buecher/${id}`, { method: 'DELETE' })
+}
+
+export async function ladeAusleihen() {
+  if (USE_MOCK) return state.ausleihen.map(kopie)
+  return request('/ausleihen')
 }

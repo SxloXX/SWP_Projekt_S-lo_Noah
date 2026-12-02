@@ -1,7 +1,8 @@
 <script setup>
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { useBuecher } from '../api/buecher'
+import { aendereBuch, ladeBuch, legeBuchAn } from '../api/buecher'
+import { istNichtGefunden } from '../api/client'
 
 const props = defineProps({
   id: {
@@ -11,23 +12,56 @@ const props = defineProps({
 })
 
 const router = useRouter()
-const { buchNachId, buchAnlegen, buchAendern } = useBuecher()
 
-const istBearbeitung = Boolean(props.id)
-const fehler = ref('')
-
-const formular = reactive({
+const LEERES_FORMULAR = {
   titel: '',
   autor: '',
   isbn: '',
   erscheinungsjahr: null,
   genre: '',
   verfuegbar: true,
-})
+}
 
-if (istBearbeitung) {
-  const buch = buchNachId(props.id)
-  if (buch) {
+// Dieselbe Komponente dient für /buecher/neu und /buecher/:id/bearbeiten.
+// Vue Router verwendet sie beim Wechsel zwischen diesen Routen weiter,
+// deshalb hängt alles an props.id statt an einem einmaligen Startwert.
+const istBearbeitung = computed(() => props.id !== null && props.id !== undefined)
+
+const formular = reactive({ ...LEERES_FORMULAR })
+const laden = ref(false)
+const ladeFehler = ref('')
+const speichert = ref(false)
+const fehler = ref('')
+
+// ID des Buchs, zu dem die Formulardaten gerade gehören. Gespeichert wird
+// nur, wenn sie zur aktuellen Route passt.
+const geladeneId = ref(null)
+let letzteAnfrage = 0
+
+const kannSpeichern = computed(
+  () =>
+    !speichert.value &&
+    !laden.value &&
+    (!istBearbeitung.value || geladeneId.value === Number(props.id)),
+)
+
+async function formularVorbereiten() {
+  const anfrage = ++letzteAnfrage
+  Object.assign(formular, LEERES_FORMULAR)
+  geladeneId.value = null
+  fehler.value = ''
+  ladeFehler.value = ''
+
+  if (!istBearbeitung.value) {
+    laden.value = false
+    return
+  }
+
+  const buchId = Number(props.id)
+  laden.value = true
+  try {
+    const buch = await ladeBuch(buchId)
+    if (anfrage !== letzteAnfrage) return
     const { titel, autor, isbn, erscheinungsjahr, genre, verfuegbar } = buch
     Object.assign(formular, {
       titel,
@@ -37,12 +71,19 @@ if (istBearbeitung) {
       genre,
       verfuegbar,
     })
-  } else {
-    fehler.value = 'Buch nicht gefunden.'
+    geladeneId.value = buchId
+  } catch (error) {
+    if (anfrage !== letzteAnfrage) return
+    ladeFehler.value = istNichtGefunden(error)
+      ? `Ein Buch mit der ID ${buchId} gibt es nicht (mehr).`
+      : error.message || 'Buch konnte nicht geladen werden.'
+  } finally {
+    if (anfrage === letzteAnfrage) laden.value = false
   }
 }
 
-function speichern() {
+async function speichern() {
+  if (!kannSpeichern.value) return
   if (!formular.titel.trim() || !formular.autor.trim()) {
     fehler.value = 'Titel und Autor:in sind Pflichtfelder.'
     return
@@ -55,12 +96,21 @@ function speichern() {
     erscheinungsjahr: formular.erscheinungsjahr || null,
   }
 
-  const gespeichert = istBearbeitung
-    ? buchAendern(props.id, daten)
-    : buchAnlegen(daten)
-
-  if (gespeichert) router.push(`/buecher/${gespeichert.id}`)
+  speichert.value = true
+  fehler.value = ''
+  try {
+    const gespeichert = istBearbeitung.value
+      ? await aendereBuch(geladeneId.value, daten)
+      : await legeBuchAn(daten)
+    router.push(`/buecher/${gespeichert.id}`)
+  } catch (error) {
+    fehler.value = error.message || 'Buch konnte nicht gespeichert werden.'
+  } finally {
+    speichert.value = false
+  }
 }
+
+watch(() => props.id, formularVorbereiten, { immediate: true })
 </script>
 
 <template>
@@ -79,7 +129,21 @@ function speichern() {
       </div>
     </header>
 
-    <form class="karte formular" @submit.prevent="speichern">
+    <div v-if="laden" class="karte">
+      <p class="leer">Lade Buch …</p>
+    </div>
+
+    <div v-else-if="ladeFehler" class="karte">
+      <p class="fehler">{{ ladeFehler }}</p>
+      <div class="formular-aktionen formular-aktionen--abstand">
+        <button type="button" class="button" @click="formularVorbereiten">
+          Erneut versuchen
+        </button>
+        <RouterLink to="/buecher" class="button">Zurück zur Bücherliste</RouterLink>
+      </div>
+    </div>
+
+    <form v-else class="karte formular" @submit.prevent="speichern">
       <p v-if="fehler" class="fehler">{{ fehler }}</p>
 
       <label>
@@ -108,8 +172,18 @@ function speichern() {
       </label>
 
       <div class="formular-aktionen">
-        <button type="submit" class="button button--primary">
-          {{ istBearbeitung ? 'Speichern' : 'Anlegen' }}
+        <button
+          type="submit"
+          class="button button--primary"
+          :disabled="!kannSpeichern"
+        >
+          {{
+            speichert
+              ? 'Speichert …'
+              : istBearbeitung
+                ? 'Speichern'
+                : 'Anlegen'
+          }}
         </button>
         <RouterLink to="/buecher" class="button">Abbrechen</RouterLink>
       </div>
