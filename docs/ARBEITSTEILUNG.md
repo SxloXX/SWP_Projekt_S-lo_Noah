@@ -77,15 +77,15 @@ Als Startpunkt dient der vorhandene Branch `feature/backend-flask-api`; neue Pak
 
 | Paket | Wer | Status | Branch |
 | --- | --- | --- | --- |
-| Phase 0 API-Vertrag | Noah | 🟡 Review eingearbeitet, erneutes Review offen (#2) | `docs/api-vertrag` |
-| Phase 0 Datenmodell | Sülo | ⚪ offen | – |
-| F1 API-Client | Noah | 🟢 fertig, Review-Fixes gepusht (#1) | `feature/frontend-api-binding` |
-| F2 Listenansicht | Noah | 🟢 fertig (Filter/Pagination bis B4 im Frontend), Review-Fixes gepusht, Draft #4 | `feature/frontend-buch-liste` |
-| F3 Detailansicht | Noah | 🟢 fertig, Review-Fixes gepusht, Draft #5 | `feature/frontend-buch-detail` |
+| Phase 0 API-Vertrag | Noah | 🟡 2. Review-Runde eingearbeitet, Merge offen (#2) | `docs/api-vertrag` |
+| Phase 0 Datenmodell | Sülo | 🟡 in PR #6 (B1), Review durch Noah offen | `feature/backend-datenmodell` |
+| F1 API-Client | Noah | ✅ in `develop` gemergt (#1) | `feature/frontend-api-binding` |
+| F2 Listenansicht | Noah | 🟢 fertig (Filter/Pagination bis B4 im Frontend), 2. Review-Runde eingearbeitet, Draft #4 | `feature/frontend-buch-liste` |
+| F3 Detailansicht | Noah | 🟢 fertig, von Sülo bestätigt, Draft #5 | `feature/frontend-buch-detail` |
 | F4 Formulare | Noah | ⚪ offen | – |
 | F5 Ausleihen-UI | Noah | ⚪ wartet auf B3 | – |
 | F6 Design/UX | Noah | ⚪ offen | – |
-| B1–B5 | Sülo | 🟡 laut Sülo lokal committed, noch nicht auf GitHub | – |
+| B1–B5 | Sülo | 🟡 PRs #6–#10 offen, Review durch Noah offen | `feature/backend-*` |
 | B6 Auth (optional) | Sülo | ⚪ offen | – |
 
 ## Gemeinsame Regeln

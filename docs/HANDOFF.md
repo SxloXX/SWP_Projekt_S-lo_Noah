@@ -27,21 +27,36 @@ Dieses Dokument übergibt den kompletten Projektstand an einen neuen Agenten ode
 | --- | --- | --- | --- | --- |
 | `main` | – | Release – Hash mit `git log` prüfen | Gerüst, Arbeitsteilung, Handoff | – |
 | `develop` | – | Integration – Hash mit `git log` prüfen | alles Gemergte | – |
-| `feature/frontend-api-binding` | `develop` | `e352575` | **F1 fertig, Review-Fixes drin** | [#1](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/1) → `develop` |
-| `feature/frontend-buch-liste` | F1 | `1ac97f6` | **F2 fertig, Review-Fixes drin** | [#4](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/4) Draft → F1 |
-| `feature/frontend-buch-detail` | F1 | `93e60eb` | **F3 fertig, Review-Fixes drin** | [#5](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/5) Draft → F1 |
-| `docs/api-vertrag` | `develop` | `4ed0505` | **API-Vertrag, Review eingearbeitet** | [#2](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/2) → `develop` |
-| `docs/handoff` | `develop` | dieses Dokument | Handoff + Fortschritt | [#3](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/3) → `develop` |
+| `feature/frontend-api-binding` | `develop` | `e352575` | **F1 – in `develop` gemergt** | [#1](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/1) ✅ gemergt |
+| `feature/frontend-buch-liste` | F1 + `develop` | `c55b63a` | **F2 fertig, 2. Review-Runde eingearbeitet** | [#4](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/4) Draft, Basis noch F1-Branch |
+| `feature/frontend-buch-detail` | F1 + `develop` | `7847329` | **F3 fertig, von Sülo bestätigt** | [#5](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/5) Draft, Basis noch F1-Branch |
+| `docs/api-vertrag` | `develop` | `222dbf7` | **API-Vertrag, 2. Review-Runde eingearbeitet** | [#2](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/2) → `develop` |
+| `docs/handoff` | `develop` | dieses Dokument | Handoff + Fortschritt | [#3](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/3) ✅ gemergt · Folge-PR für dieses Update |
+| `feature/backend-datenmodell` | `develop` | – | B1 Datenmodell, Migration, Seed, `docs/DATENMODELL.md` (Sülo) | [#6](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/6) Review durch Noah offen |
+| `feature/backend-db-binding` | B1 | – | B2 Flask an SQLite (Sülo) | [#7](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/7) Review durch Noah offen |
+| `feature/backend-ausleihen-api` | B2 | – | B3 Ausleihen + Stammdaten (Sülo) | [#8](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/8) Review durch Noah offen |
+| `feature/backend-validation-search` | B3 | – | B4 Suche, Pagination, Validierung (Sülo) | [#9](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/9) Review durch Noah offen |
+| `feature/backend-tests` | B4 | – | B5 Tests + API-Doku (Sülo) | [#10](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/10) Review durch Noah offen |
 
 - F2 und F3 bauen auf F1 auf. **Merge-Reihenfolge:** F1 → dann F2 und F3. Vertrag und Handoff unabhängig.
 - Seit dem Review werden Branches per **Merge** aktualisiert, nicht per Rebase (kein Force-Push, Review-Kommentare bleiben an ihren Zeilen): `develop` ist in F1 gemergt, F1 in F2 und F3.
 - Geprüft mit `git merge-tree`: F2+F3 und die Docs-Branches mergen konfliktfrei. F3 setzt seine CSS-Ergänzungen bewusst in die Mitte von `style.css`, F2 hängt ans Ende an.
 - Alle Branches sind gepusht. PRs #1–#5 am 2026-12-02 geöffnet (GitHub-Weboberfläche, `gh` fehlt), Reviewer überall SxloXX (Sülo). Noahs GitHub-Account: `noahbaumi08-boop`.
-- #4 und #5 sind Drafts gegen den F1-Branch: Nach dem Merge von #1 die Basis auf `develop` umstellen und „Ready for review“ setzen.
+- #1 und #3 hat Sülo am 2026-12-02 mit Merge-Commit nach `develop` gemergt. `develop` ist danach in F2 und F3 gemergt.
+- **#4 und #5 zeigen noch auf den F1-Branch.** Die Basis muss in der GitHub-Weboberfläche auf `develop` umgestellt werden (Agent konnte das Dropdown im neuen PR-Layout nicht bedienen), danach „Ready for review“. Vorher nicht mergen – sonst landet der Code im alten F1-Branch.
+- Die Backend-Branches B1–B5 bauen aufeinander auf (Basis laut Stand der Pushes; vor dem Review prüfen).
 
 ### Review-Stand (2026-12-02)
 
-Sülo hat alle PRs mit seinem Agenten reviewt. Alle Punkte sind umgesetzt und gepusht; die Threads löst Sülo selbst auf.
+**Runde 2 (Sülo):** #1 und #3 gemergt, #5 bestätigt. Restpunkte umgesetzt:
+
+| PR | Wunsch | Umgesetzt in |
+| --- | --- | --- |
+| #2 | `COLLATE NOCASE` nur ASCII; 204 mit leerem Body, Fehler inkl. 404/405 als JSON | `222dbf7` |
+| #4 | Bei doppelten Parametern zählt der erste auch, wenn er leer ist (`?suchbegriff&suchbegriff=Mann` = keine Suche) | `c55b63a` |
+| #5 (Hinweis) | 404 von `/api/ausleihen` ist kein „Buch nicht gefunden“ | `7847329` |
+
+**Runde 1:** Sülo hat alle PRs mit seinem Agenten reviewt. Alle Punkte sind umgesetzt; die Threads hat Sülo aufgelöst.
 
 | PR | Urteil Sülo | Umgesetzt in |
 | --- | --- | --- |
@@ -102,8 +117,8 @@ Alle Zustände stehen in der URL: `?suchbegriff=&genre=&sortierung=&richtung=ab&
 
 | Aufgabe | Abhängig von | ca. Aufwand |
 | --- | --- | --- |
-| Sülo um erneutes Review von #1–#5 bitten (Fixes sind gepusht) | – | 5 min |
-| Nach Merge von #1: #4/#5 auf `develop` umstellen und aus Draft holen | Sülos Review | 10 min |
+| **#4 und #5: Basis auf `develop` umstellen** (GitHub-Weboberfläche) und „Ready for review“ | – | 5 min |
+| **Sülos Backend-PRs #6–#10 reviewen** (Reihenfolge B1 → B5) | – | 1–2 h |
 | **F4 Formulare:** Validierung pro Feld (ISBN, Jahr), Backend-`felder`-Fehler am Feld anzeigen | Vertrag (Fehlerformat) | 45–60 min |
 | **F5 Ausleihen-UI:** ausleihen, zurückgeben, verlängern | Sülos B3 | 3 h |
 | **F6 Design/UX:** Tabelle responsive (läuft bei schmalem Fenster über), Barrierefreiheit | – | 2–4 h |
@@ -112,9 +127,8 @@ Alle Zustände stehen in der URL: `?suchbegriff=&genre=&sortierung=&richtung=ab&
 
 ## 7. Offene Aufgaben – Sülo (Backend)
 
-- Laut Sülo sind **B1–B5 bei ihm lokal committed, aber noch nicht gepusht** → pushen und PRs nach `develop` öffnen, damit Noah reviewen und darauf aufbauen kann
-- Phase 0: `docs/DATENMODELL.md` (inkl. eindeutigem Teilindex „eine offene Ausleihe pro Buch“)
-- Erneutes Review der gefixten PRs #1–#5
+- 2. Runde Review von #2 und #4 (Restpunkte umgesetzt), dann #2 mergen
+- PRs #6–#10 (B1–B5) sind offen und warten auf Noahs Review; `docs/DATENMODELL.md` ist in #6 enthalten
 - B6 (Auth, optional)
 
 ## 8. Workflow und Reviews
