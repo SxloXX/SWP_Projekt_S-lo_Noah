@@ -13,10 +13,13 @@ const laden = ref(true)
 const fehler = ref('')
 
 // Ein Query-Parameter kann laut Vue Router ein String, ein Array (bei
-// doppelten Werten wie ?suchbegriff=a&suchbegriff=b) oder null sein.
-// Festgelegt: Bei doppelten Werten gilt der erste; die URL wird bereinigt.
+// doppelten Werten wie ?suchbegriff=a&suchbegriff=b) oder null sein
+// (Parameter ohne Wert, z. B. ?suchbegriff).
+// Festgelegt (API-Vertrag, Abschnitt 4): Bei doppelten Werten gilt immer
+// der erste – auch wenn er leer ist. ?suchbegriff&suchbegriff=Mann heißt
+// also „keine Suche“, genau wie im Backend (B4). Die URL wird bereinigt.
 function queryText(wert) {
-  const erster = Array.isArray(wert) ? wert.find((w) => w != null) : wert
+  const erster = Array.isArray(wert) ? wert[0] : wert
   return typeof erster === 'string' ? erster.trim() : ''
 }
 
