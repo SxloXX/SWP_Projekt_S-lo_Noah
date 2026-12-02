@@ -9,7 +9,7 @@
  * auf Daten zu und funktionieren deshalb in beiden Betriebsarten.
  */
 import { reactive } from 'vue'
-import { request } from './client'
+import { ApiFehler, request } from './client'
 
 export const USE_MOCK = false
 
@@ -96,7 +96,9 @@ export async function ladeBuecher(params = {}) {
 
 export async function ladeBuch(id) {
   if (USE_MOCK) {
-    return kopie(state.buecher.find((buch) => buch.id === Number(id)))
+    const buch = state.buecher.find((eintrag) => eintrag.id === Number(id))
+    if (!buch) throw new ApiFehler('Buch nicht gefunden', 404)
+    return kopie(buch)
   }
   return request(`/buecher/${id}`)
 }
@@ -124,7 +126,7 @@ export async function legeBuchAn(daten) {
 export async function aendereBuch(id, daten) {
   if (USE_MOCK) {
     const buch = state.buecher.find((eintrag) => eintrag.id === Number(id))
-    if (!buch) throw new Error('Buch nicht gefunden')
+    if (!buch) throw new ApiFehler('Buch nicht gefunden', 404)
     Object.assign(buch, daten)
     return kopie(buch)
   }
@@ -137,7 +139,7 @@ export async function aendereBuch(id, daten) {
 export async function loescheBuch(id) {
   if (USE_MOCK) {
     const index = state.buecher.findIndex((eintrag) => eintrag.id === Number(id))
-    if (index === -1) throw new Error('Buch nicht gefunden')
+    if (index === -1) throw new ApiFehler('Buch nicht gefunden', 404)
     state.buecher.splice(index, 1)
     return null
   }
