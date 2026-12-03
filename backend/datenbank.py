@@ -14,7 +14,12 @@ def datenbank_engine(pfad=None):
     engine = create_engine(URL.create("sqlite", database=str(datei)))
 
     @event.listens_for(engine, "connect")
-    def fremdschluessel_aktivieren(verbindung, _):
+    def sqlite_verbindung_einrichten(verbindung, _):
         verbindung.execute("PRAGMA foreign_keys = ON").close()
+        verbindung.create_function("casefold", 1, _casefold, deterministic=True)
 
     return engine
+
+
+def _casefold(wert):
+    return wert.casefold() if wert is not None else None

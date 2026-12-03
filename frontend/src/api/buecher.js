@@ -66,32 +66,53 @@ function kopie(element) {
   return element ? { ...element } : null
 }
 
+// Nur für den Mock-Modus: so nah wie möglich an Pythons casefold() im
+// Backend (API-Vertrag 4.5) – Kleinschreibung und ß → ss, damit z. B.
+// „STRASSE“ auch „Straße“ findet.
+function vereinheitlichen(text) {
+  return String(text).toLocaleLowerCase('de').replace(/ß/g, 'ss')
+}
+
 function suchbegriffPasst(buch, suchbegriff) {
   if (!suchbegriff) return true
-  const begriff = suchbegriff.toLocaleLowerCase('de')
+  // String(): robust, falls doch ein Nicht-String ankommt.
+  const begriff = vereinheitlichen(String(suchbegriff).trim())
   return (
-    buch.titel.toLocaleLowerCase('de').includes(begriff) ||
-    buch.autor.toLocaleLowerCase('de').includes(begriff)
+    vereinheitlichen(buch.titel).includes(begriff) ||
+    vereinheitlichen(buch.autor).includes(begriff)
   )
 }
 
+function filtereBuecher(buecher, params) {
+  return buecher
+    .filter((buch) => suchbegriffPasst(buch, params.suchbegriff))
+    .filter((buch) => !params.genre || buch.genre === params.genre)
+}
+
 // ---------------------------------------------------------------------------
-// Neue Schnittstelle: async, mit Mock-Fallback
+// Schnittstelle für die Views: async, mit Mock-Fallback
 // ---------------------------------------------------------------------------
 
 export async function ladeBuecher(params = {}) {
   if (USE_MOCK) {
-    return state.buecher
-      .filter((buch) => suchbegriffPasst(buch, params.suchbegriff))
-      .filter((buch) => !params.genre || buch.genre === params.genre)
-      .map(kopie)
+    return filtereBuecher(state.buecher, params).map(kopie)
   }
 
   const abfrage = new URLSearchParams()
   if (params.suchbegriff) abfrage.set('suchbegriff', params.suchbegriff)
   if (params.genre) abfrage.set('genre', params.genre)
   const query = abfrage.toString()
+  // Seit B4 filtert das Backend selbst (casefold, siehe API-Vertrag 4.5).
+  // Sein Ergebnis wird unverändert übernommen – ein zweiter Filter hier
+  // würde Treffer wie „STRASSE“ → „Straße“ wieder entfernen.
   return request(`/buecher${query ? `?${query}` : ''}`)
+}
+
+/** Alle vorkommenden Genres, alphabetisch – für den Genre-Filter. */
+export async function ladeGenres() {
+  const buecher = await ladeBuecher()
+  const genres = new Set(buecher.map((buch) => buch.genre).filter(Boolean))
+  return [...genres].sort((a, b) => a.localeCompare(b, 'de'))
 }
 
 export async function ladeBuch(id) {
