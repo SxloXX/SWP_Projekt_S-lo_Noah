@@ -245,6 +245,34 @@ a {
   gap: 0.5rem;
 }
 
+.formular .feld {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.formular .feld label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.formular input[aria-invalid="true"] {
+  border-color: #b91c1c;
+  outline-color: #b91c1c;
+  background: #fef2f2;
+}
+
+.feld-hinweis {
+  color: #6b7280;
+  font-size: 0.8rem;
+}
+
+.feld-fehler {
+  margin: 0;
+  color: #b91c1c;
+  font-size: 0.85rem;
+}
+
 .formular-aktionen {
   display: flex;
   gap: 0.75rem;

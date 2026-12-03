@@ -3,6 +3,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { aendereBuch, ladeBuch, legeBuchAn } from '../api/buecher'
 import { istNichtGefunden } from '../api/client'
+import { MAX_LAENGE, pruefeBuch } from '../utils/buchValidierung'
 
 const props = defineProps({
   id: {
@@ -27,11 +28,40 @@ const LEERES_FORMULAR = {
 // deshalb hängt alles an props.id statt an einem einmaligen Startwert.
 const istBearbeitung = computed(() => props.id !== null && props.id !== undefined)
 
+// Die Eingabefelder des Formulars. `id` und `fehlerId` verbinden Feld,
+// Beschriftung und Fehlermeldung (wichtig für Screenreader).
+const FELDER = [
+  { name: 'titel', label: 'Titel', pflicht: true, typ: 'text' },
+  { name: 'autor', label: 'Autor:in', pflicht: true, typ: 'text' },
+  { name: 'isbn', label: 'ISBN', hinweis: 'ISBN-10 oder ISBN-13, Bindestriche erlaubt', typ: 'text' },
+  { name: 'erscheinungsjahr', label: 'Erscheinungsjahr', typ: 'number' },
+  { name: 'genre', label: 'Genre', typ: 'text' },
+].map((feld) => ({
+  ...feld,
+  id: `feld-${feld.name}`,
+  fehlerId: `fehler-${feld.name}`,
+  hinweisId: `hinweis-${feld.name}`,
+  maxlength: MAX_LAENGE[feld.name],
+}))
+
 const formular = reactive({ ...LEERES_FORMULAR })
 const laden = ref(false)
 const ladeFehler = ref('')
 const speichert = ref(false)
 const fehler = ref('')
+// Fehlermeldungen pro Feld, z. B. { isbn: 'Bitte eine ISBN …' }.
+const feldFehler = reactive({})
+
+function feldFehlerLeeren() {
+  for (const name of Object.keys(feldFehler)) delete feldFehler[name]
+}
+
+function beschreibung(feld) {
+  const ids = []
+  if (feld.hinweis) ids.push(feld.hinweisId)
+  if (feldFehler[feld.name]) ids.push(feld.fehlerId)
+  return ids.join(' ') || undefined
+}
 
 // ID des Buchs, zu dem die Formulardaten gerade gehören. Gespeichert wird
 // nur, wenn sie zur aktuellen Route passt.
@@ -51,6 +81,7 @@ async function formularVorbereiten() {
   geladeneId.value = null
   fehler.value = ''
   ladeFehler.value = ''
+  feldFehlerLeeren()
 
   if (!istBearbeitung.value) {
     laden.value = false
@@ -84,16 +115,24 @@ async function formularVorbereiten() {
 
 async function speichern() {
   if (!kannSpeichern.value) return
-  if (!formular.titel.trim() || !formular.autor.trim()) {
-    fehler.value = 'Titel und Autor:in sind Pflichtfelder.'
+  fehler.value = ''
+  feldFehlerLeeren()
+  const pruefung = pruefeBuch(formular)
+  if (Object.keys(pruefung).length) {
+    Object.assign(feldFehler, pruefung)
+    fehler.value = 'Bitte die markierten Felder korrigieren.'
     return
   }
 
+  const jahr = formular.erscheinungsjahr
   const daten = {
     ...formular,
     titel: formular.titel.trim(),
     autor: formular.autor.trim(),
-    erscheinungsjahr: formular.erscheinungsjahr || null,
+    isbn: formular.isbn.trim(),
+    genre: formular.genre.trim(),
+    // Nicht `jahr || null`: das Jahr 0 ist laut Vertrag gültig.
+    erscheinungsjahr: jahr === '' || jahr === undefined ? null : jahr,
   }
 
   speichert.value = true
@@ -143,29 +182,33 @@ watch(() => props.id, formularVorbereiten, { immediate: true })
       </div>
     </div>
 
-    <form v-else class="karte formular" @submit.prevent="speichern">
-      <p v-if="fehler" class="fehler">{{ fehler }}</p>
+    <!-- novalidate: eigene Meldungen am Feld statt Browser-Pop-ups -->
+    <form v-else class="karte formular" novalidate @submit.prevent="speichern">
+      <p v-if="fehler" class="fehler" role="alert">{{ fehler }}</p>
 
-      <label>
-        Titel *
-        <input v-model="formular.titel" type="text" required />
-      </label>
-      <label>
-        Autor:in *
-        <input v-model="formular.autor" type="text" required />
-      </label>
-      <label>
-        ISBN
-        <input v-model="formular.isbn" type="text" />
-      </label>
-      <label>
-        Erscheinungsjahr
-        <input v-model="formular.erscheinungsjahr" type="number" min="0" />
-      </label>
-      <label>
-        Genre
-        <input v-model="formular.genre" type="text" />
-      </label>
+      <div v-for="feld in FELDER" :key="feld.name" class="feld">
+        <label :for="feld.id">
+          {{ feld.label }}<span v-if="feld.pflicht" aria-hidden="true"> *</span>
+        </label>
+        <input
+          :id="feld.id"
+          v-model="formular[feld.name]"
+          :type="feld.typ"
+          :maxlength="feld.maxlength"
+          :min="feld.typ === 'number' ? 0 : undefined"
+          :required="feld.pflicht || undefined"
+          :aria-invalid="feldFehler[feld.name] ? 'true' : undefined"
+          :aria-describedby="beschreibung(feld)"
+          @input="delete feldFehler[feld.name]"
+        />
+        <small v-if="feld.hinweis" :id="feld.hinweisId" class="feld-hinweis">
+          {{ feld.hinweis }}
+        </small>
+        <p v-if="feldFehler[feld.name]" :id="feld.fehlerId" class="feld-fehler">
+          {{ feldFehler[feld.name] }}
+        </p>
+      </div>
+
       <label class="checkbox">
         <input v-model="formular.verfuegbar" type="checkbox" />
         Verfügbar
