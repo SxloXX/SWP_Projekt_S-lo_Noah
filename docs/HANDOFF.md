@@ -28,11 +28,11 @@ Dieses Dokument übergibt den kompletten Projektstand an einen neuen Agenten ode
 | `main` | – | Release – Hash mit `git log` prüfen | Gerüst, Arbeitsteilung, Handoff | – |
 | `develop` | – | Integration – Hash mit `git log` prüfen | alles Gemergte | – |
 | `feature/frontend-api-binding` | `develop` | `e352575` | **F1 – in `develop` gemergt** | [#1](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/1) ✅ gemergt |
-| `feature/frontend-buch-liste` | `develop` | `f12f775` | **F2 fertig, 2. Review-Runde eingearbeitet** | [#4](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/4) → `develop`, bereit fürs Review |
-| `feature/frontend-buch-detail` | `develop` | `7847329` | **F3 fertig, von Sülo bestätigt** | [#5](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/5) → `develop`, bereit fürs Review |
-| `feature/frontend-buch-formulare` | `develop` | `810ba1d` | **F4 Formulare: Validierung, Fehler am Feld, Backend-`felder`, Fokus** | [#12](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/12) → `develop`, Review durch Sülo offen |
+| `feature/frontend-buch-liste` | `develop` | `28f730d` | **F2 fertig, 3. Review-Runde eingearbeitet** | [#4](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/4) → `develop`, Re-Review durch Sülo offen |
+| `feature/frontend-buch-detail` | `develop` | `822a420` | **F3 fertig, Ausleihen-Ladefehler behoben** | [#5](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/5) → `develop`, Re-Review durch Sülo offen |
+| `feature/frontend-buch-formulare` | `develop` | `bdab223` | **F4 Formulare: Validierung, Fehler am Feld, Backend-`felder`, Fokus; ohne Checkbox „Verfügbar“** | [#12](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/12) → `develop`, Re-Review durch Sülo offen |
 | `feature/frontend-design` | `develop` | `fe6dc08` | **F6 Teil 1: responsive Layout (`layout.css`), Fokusrahmen, „Zum Inhalt springen“** | [#13](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/13) → `develop`, Review durch Sülo offen |
-| `docs/api-vertrag` | `develop` | `222dbf7` | **API-Vertrag (casefold-Sortierung)** | [#2](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/2) ✅ gemergt (2026-12-03) |
+| `docs/api-vertrag` | `develop` | `28387d3` | **API-Vertrag – `casefold()` statt `NOCASE` (Abschnitt 4.5)** | [#2](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/2) ✅ gemergt (2026-12-03) |
 | `docs/handoff` | `develop` | dieses Dokument | Handoff + Fortschritt | [#3](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/3) ✅ gemergt · Folge-PR für dieses Update |
 | `feature/backend-datenmodell` | `develop` | – | B1 Datenmodell, Migration, Seed, `docs/DATENMODELL.md` (Sülo) | [#6](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/6) ✅ approved und gemergt (2026-12-03) |
 | `feature/backend-db-binding` | B1 | – | B2 Flask an SQLite (Sülo) | [#7](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/7) ✅ approved und gemergt (2026-12-03), mit Vue-Frontend getestet |
@@ -48,9 +48,18 @@ Dieses Dokument übergibt den kompletten Projektstand an einen neuen Agenten ode
 - #4 und #5 zeigen seit 2026-12-02 auf `develop` (von Noah in der Weboberfläche umgestellt – das Basis-Dropdown im neuen PR-Layout ließ sich vom Agenten nicht bedienen) und sind „Ready for review“. Beim Merge wieder **Merge-Commit** verwenden.
 - Die Backend-Branches B1–B5 bauen aufeinander auf (Basis laut Stand der Pushes; vor dem Review prüfen).
 
-### Review-Stand (2026-12-02)
+### Review-Stand (2026-12-03)
 
-**Runde 2 (Sülo):** #1 und #3 gemergt, #5 bestätigt. Restpunkte umgesetzt:
+**Runde 3 (Sülo, nach Merge von B1–B5 und #2):** Änderungen angefragt, alles umgesetzt und gegen das echte Backend aus `develop` getestet. Jeweils `develop` per Merge eingespielt.
+
+| PR | Wunsch | Umgesetzt in |
+| --- | --- | --- |
+| #12 F4 | Checkbox „Verfügbar“ und schreibendes `verfuegbar` aus dem Formular entfernen (B2 berechnet den Wert) | `bdab223` |
+| #4 F2 | Suche „STRASSE“: B4 findet „Straße“, die zweite Filterung im Frontend entfernte den Treffer → im API-Modus Backend-Ergebnis unverändert übernehmen, Mock-Filter bleibt (mit ß → ss) | `28f730d` |
+| #5 F3 | Unbehandelte Promise-Ablehnung bei schnellem Ausleihen-Fehler; Buch verschwand → `Promise.allSettled`, Ausleihen-Fehler nur im Ausleihen-Bereich; Jahr 0 statt „–“ | `822a420` |
+| #11 Doku | Vertrags-Stand (`28387d3`, casefold), erledigte Backend-Merges, Status von #5 | dieser Commit |
+
+**Runde 2 (Sülo, 2026-12-02):** #1 und #3 gemergt, #5 bestätigt. Restpunkte umgesetzt:
 
 | PR | Wunsch | Umgesetzt in |
 | --- | --- | --- |
@@ -128,9 +137,8 @@ Alle Zustände stehen in der URL: `?suchbegriff=&genre=&sortierung=&richtung=ab&
 
 ## 7. Offene Aufgaben – Sülo (Backend)
 
-- 2. Runde Review von #2 und #4 (Restpunkte umgesetzt), dann #2 mergen
-- PRs #6–#10 (B1–B5) sind offen und warten auf Noahs Review; `docs/DATENMODELL.md` ist in #6 enthalten
-- ✅ #6–#10 und #2 gemergt (2026-12-03). Offen: Review/Merge von #11, #4, #5, #12, #13
+- ✅ #6–#10 (B1–B5, inkl. `docs/DATENMODELL.md`) und #2 gemergt (2026-12-03)
+- Re-Review und Merge von #11, #4, #5, #12 (Runde-3-Fixes sind gepusht) sowie erstes Review von #13 (F6 Teil 1)
 - Offene, nicht blockierende Anmerkungen aus Noahs Reviews: Seed-Fristen nach Vertrag (28 Tage), `geloescht` im Vertrag dokumentieren, CHECK `rueckgabe_am >= ausgeliehen_am`, `errorhandler(Exception)` für JSON-500, README: casefold/Umlaute, JSON bei 404/405, Hinweis `py`
 - B6 (Auth, optional) – sichert u. a. `/api/mitglieder` (E-Mail-Adressen) ab
 

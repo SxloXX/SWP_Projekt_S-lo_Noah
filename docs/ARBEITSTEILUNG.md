@@ -73,16 +73,16 @@ Als Startpunkt dient der vorhandene Branch `feature/backend-flask-api`; neue Pak
 
 ## Fortschritt
 
-**Stand auf GitHub** (gepushte Branches und PRs), 2026-12-02 · Lokale, noch nicht gepushte Arbeit ist hier nicht erfasst · Details in `docs/HANDOFF.md`
+**Stand auf GitHub** (gepushte Branches und PRs), 2026-12-03 · Lokale, noch nicht gepushte Arbeit ist hier nicht erfasst · Details in `docs/HANDOFF.md`
 
 | Paket | Wer | Status | Branch |
 | --- | --- | --- | --- |
 | Phase 0 API-Vertrag | Noah | ✅ gemergt (#2) | `docs/api-vertrag` |
 | Phase 0 Datenmodell | Sülo | ✅ gemergt mit B1 (#6) | `feature/backend-datenmodell` |
 | F1 API-Client | Noah | ✅ in `develop` gemergt (#1) | `feature/frontend-api-binding` |
-| F2 Listenansicht | Noah | 🟢 fertig (Filter/Pagination bis B4 im Frontend), 2. Review-Runde eingearbeitet, bereit zum Merge (#4) | `feature/frontend-buch-liste` |
-| F3 Detailansicht | Noah | 🟢 fertig, von Sülo bestätigt, bereit zum Merge (#5) | `feature/frontend-buch-detail` |
-| F4 Formulare | Noah | 🟢 fertig, Review offen (#12) | `feature/frontend-buch-formulare` |
+| F2 Listenansicht | Noah | 🟡 fertig, 3. Review-Runde eingearbeitet, Re-Review offen (#4) – Sortierung/Seiten noch im Frontend | `feature/frontend-buch-liste` |
+| F3 Detailansicht | Noah | 🟡 fertig, Fix für Ausleihen-Ladefehler gepusht, Re-Review offen (#5) | `feature/frontend-buch-detail` |
+| F4 Formulare | Noah | 🟡 fertig, Checkbox entfernt, Re-Review offen (#12) | `feature/frontend-buch-formulare` |
 | F5 Ausleihen-UI | Noah | ⚪ kann starten (B3 gemergt) | – |
 | F6 Design/UX | Noah | 🟡 Teil 1 (responsive, Tastatur) fertig, Review offen (#13); Teil 2 (Farben, Typografie) offen | `feature/frontend-design` |
 | B1–B5 | Sülo | ✅ in `develop` gemergt (#6–#10) | `feature/backend-*` |
