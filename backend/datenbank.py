@@ -1,0 +1,20 @@
+"""Gemeinsame SQLite-Verbindung für API, Migrationen und Beispieldaten."""
+
+import os
+from pathlib import Path
+
+from sqlalchemy import URL, create_engine, event
+
+STANDARD_DB = Path(__file__).resolve().parent / "instance" / "buecherei.sqlite3"
+
+
+def datenbank_engine(pfad=None):
+    datei = Path(pfad or os.environ.get("BUECHEREI_DB", STANDARD_DB)).resolve()
+    datei.parent.mkdir(parents=True, exist_ok=True)
+    engine = create_engine(URL.create("sqlite", database=str(datei)))
+
+    @event.listens_for(engine, "connect")
+    def fremdschluessel_aktivieren(verbindung, _):
+        verbindung.execute("PRAGMA foreign_keys = ON").close()
+
+    return engine
