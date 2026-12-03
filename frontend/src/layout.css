@@ -13,10 +13,13 @@
   border-radius: 4px;
 }
 
-/* Der Hauptinhalt bekommt per „Zum Inhalt springen“ den Fokus,
-   braucht dafür aber keinen sichtbaren Rahmen. */
-#inhalt:focus {
-  outline: none;
+/* Nach „Zum Inhalt springen“ liegt der Fokus auf dem Hauptinhalt. Auch das
+   muss sichtbar sein: Rahmen nach innen gezogen, damit er am Seitenrand
+   nicht abgeschnitten wird. Bei Mausklick (kein :focus-visible) bleibt er
+   unsichtbar. */
+#inhalt:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: -3px;
 }
 
 /* „Zum Inhalt springen“: unsichtbar, bis er per Tab den Fokus bekommt. */
