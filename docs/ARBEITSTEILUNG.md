@@ -85,7 +85,7 @@ Als Startpunkt dient der vorhandene Branch `feature/backend-flask-api`; neue Pak
 | F4 Formulare | Noah | ⚪ offen | – |
 | F5 Ausleihen-UI | Noah | ⚪ B3 approved, wartet auf Merge von #8 | – |
 | F6 Design/UX | Noah | ⚪ offen | – |
-| B1–B5 | Sülo | 🟡 PRs #6–#10 offen; #6–#9 (B1–B4) von Noah approved, #10 (B5) Review offen | `feature/backend-*` |
+| B1–B5 | Sülo | 🟢 PRs #6–#10 alle von Noah approved, Merge durch Sülo offen | `feature/backend-*` |
 | B6 Auth (optional) | Sülo | ⚪ offen | – |
 
 ## Gemeinsame Regeln

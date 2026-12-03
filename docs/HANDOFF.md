@@ -36,7 +36,7 @@ Dieses Dokument übergibt den kompletten Projektstand an einen neuen Agenten ode
 | `feature/backend-db-binding` | B1 | – | B2 Flask an SQLite (Sülo) | [#7](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/7) ✅ von Noah approved (2026-12-03), mit Vue-Frontend getestet |
 | `feature/backend-ausleihen-api` | B2 | – | B3 Ausleihen + Stammdaten (Sülo) | [#8](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/8) ✅ von Noah approved (2026-12-03), 31 API-Fälle geprüft |
 | `feature/backend-validation-search` | B3 | – | B4 Suche, Pagination, Validierung (Sülo) | [#9](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/9) ✅ von Noah approved (2026-12-03), F2 läuft unverändert dagegen |
-| `feature/backend-tests` | B4 | – | B5 Tests + API-Doku (Sülo) | [#10](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/10) Review durch Noah offen |
+| `feature/backend-tests` | B4 | – | B5 Tests + API-Doku (Sülo) | [#10](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/10) ✅ von Noah approved (2026-12-03), 11 pytest-Tests grün, Mutationsprobe bestanden |
 
 - F2 und F3 bauen auf F1 auf. **Merge-Reihenfolge:** F1 → dann F2 und F3. Vertrag und Handoff unabhängig.
 - Seit dem Review werden Branches per **Merge** aktualisiert, nicht per Rebase (kein Force-Push, Review-Kommentare bleiben an ihren Zeilen): `develop` ist in F1 gemergt, F1 in F2 und F3.
@@ -118,7 +118,6 @@ Alle Zustände stehen in der URL: `?suchbegriff=&genre=&sortierung=&richtung=ab&
 
 | Aufgabe | Abhängig von | ca. Aufwand |
 | --- | --- | --- |
-| **Sülos PR #10 (B5) reviewen** (#6–#9 approved – offene Anmerkungen an Sülo: Seed-Fristen nach Vertrag, `geloescht` im Vertrag dokumentieren, CHECK `rueckgabe_am >= ausgeliehen_am`, `/api/mitglieder` ohne Auth, `errorhandler(Exception)` für JSON-500) | – | 20–30 min |
 | **F4 Formulare:** Validierung pro Feld (ISBN, Jahr), Backend-`felder`-Fehler am Feld anzeigen | Vertrag (Fehlerformat) | 45–60 min |
 | **F5 Ausleihen-UI:** ausleihen, zurückgeben, verlängern (Endpunkte in B3 fertig und getestet; `?buch_id=` und `?aktiv=` nutzen) | Merge von B3 (#8) | 3 h |
 | **F6 Design/UX:** Tabelle responsive (läuft bei schmalem Fenster über), Barrierefreiheit | – | 2–4 h |
@@ -129,7 +128,9 @@ Alle Zustände stehen in der URL: `?suchbegriff=&genre=&sortierung=&richtung=ab&
 
 - 2. Runde Review von #2 und #4 (Restpunkte umgesetzt), dann #2 mergen
 - PRs #6–#10 (B1–B5) sind offen und warten auf Noahs Review; `docs/DATENMODELL.md` ist in #6 enthalten
-- B6 (Auth, optional)
+- **#6–#10 mergen** (alle von Noah approved, Reihenfolge B1 → B5, jeweils Merge-Commit)
+- Offene, nicht blockierende Anmerkungen aus Noahs Reviews: Seed-Fristen nach Vertrag (28 Tage), `geloescht` im Vertrag dokumentieren, CHECK `rueckgabe_am >= ausgeliehen_am`, `errorhandler(Exception)` für JSON-500, README: casefold/Umlaute, JSON bei 404/405, Hinweis `py`
+- B6 (Auth, optional) – sichert u. a. `/api/mitglieder` (E-Mail-Adressen) ab
 
 ## 8. Workflow und Reviews
 
