@@ -4,6 +4,41 @@
  * Wird in main.js nach style.css geladen und überschreibt dort gezielt.
  */
 
+/* Sichtbarer Fokus für Tastatur-Bedienung (nur bei Tastatur, nicht bei
+   Mausklick – dafür sorgt :focus-visible). Bernstein ist auf dem dunklen
+   Header und auf weißem Grund gut sichtbar. */
+:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Der Hauptinhalt bekommt per „Zum Inhalt springen“ den Fokus,
+   braucht dafür aber keinen sichtbaren Rahmen. */
+#inhalt:focus {
+  outline: none;
+}
+
+/* „Zum Inhalt springen“: unsichtbar, bis er per Tab den Fokus bekommt. */
+.zum-inhalt {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  z-index: 10;
+  padding: 0.5rem 0.9rem;
+  border: none;
+  border-radius: 6px;
+  background: #f59e0b;
+  color: #1f2937;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.zum-inhalt:focus {
+  top: 0.5rem;
+}
+
 /* Breite Tabellen scrollen innerhalb ihrer Karte, statt die ganze Seite
    rechts aus dem Bild zu schieben. Die Tabelle bleibt eine echte Tabelle
    (wichtig für Screenreader). */
