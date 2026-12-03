@@ -1,0 +1,104 @@
+/*
+ * F6 – Layout für schmale Bildschirme (Handy, schmales Fenster).
+ * Eigene Datei, damit sie nicht mit Änderungen in style.css kollidiert.
+ * Wird in main.js nach style.css geladen und überschreibt dort gezielt.
+ */
+
+/* Sichtbarer Fokus für Tastatur-Bedienung (nur bei Tastatur, nicht bei
+   Mausklick – dafür sorgt :focus-visible). Bernstein ist auf dem dunklen
+   Header und auf weißem Grund gut sichtbar. */
+:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Nach „Zum Inhalt springen“ liegt der Fokus auf dem Hauptinhalt. Auch das
+   muss sichtbar sein: Rahmen nach innen gezogen, damit er am Seitenrand
+   nicht abgeschnitten wird. Bei Mausklick (kein :focus-visible) bleibt er
+   unsichtbar. */
+#inhalt:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: -3px;
+}
+
+/* „Zum Inhalt springen“: unsichtbar, bis er per Tab den Fokus bekommt. */
+.zum-inhalt {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  z-index: 10;
+  padding: 0.5rem 0.9rem;
+  border: none;
+  border-radius: 6px;
+  background: #f59e0b;
+  color: #1f2937;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.zum-inhalt:focus {
+  top: 0.5rem;
+}
+
+/* Breite Tabellen scrollen innerhalb ihrer Karte, statt die ganze Seite
+   rechts aus dem Bild zu schieben. Die Tabelle bleibt eine echte Tabelle
+   (wichtig für Screenreader). */
+.karte {
+  overflow-x: auto;
+}
+
+/* Aktionen in einer Tabellenzeile nicht untereinander quetschen. */
+td .aktionen {
+  flex-wrap: nowrap;
+}
+
+@media (max-width: 720px) {
+  .app-header {
+    flex-wrap: wrap;
+    padding: 0.75rem 1rem;
+  }
+
+  .app-main {
+    padding: 1rem;
+  }
+
+  h1 {
+    font-size: 1.4rem;
+  }
+
+  /* Seitenkopf: Überschrift und Button untereinander statt nebeneinander. */
+  .seitenkopf {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .seitenkopf .button,
+  .seitenkopf .aktionen {
+    align-self: flex-start;
+  }
+
+  .karte {
+    padding: 1rem;
+  }
+
+  /* Tabellen behalten eine lesbare Mindestbreite und scrollen dann. */
+  .karte > table {
+    min-width: 40rem;
+  }
+
+  /* Detailfelder: Beschriftung über dem Wert statt daneben. */
+  .detailfelder {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+
+  .detailfelder dd {
+    margin-bottom: 0.6rem;
+  }
+
+  .formular-aktionen {
+    flex-wrap: wrap;
+  }
+}
