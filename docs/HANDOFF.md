@@ -28,7 +28,7 @@ Dieses Dokument übergibt den kompletten Projektstand an einen neuen Agenten ode
 | `main` | – | Release – Hash mit `git log` prüfen | Gerüst, Arbeitsteilung, Handoff | – |
 | `develop` | – | Integration – Hash mit `git log` prüfen | alles Gemergte | – |
 | `feature/frontend-api-binding` | `develop` | `e352575` | **F1 – in `develop` gemergt** | [#1](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/1) ✅ gemergt |
-| `feature/frontend-buch-liste` | `develop` | `c55b63a` | **F2 fertig, 2. Review-Runde eingearbeitet** | [#4](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/4) → `develop`, bereit fürs Review |
+| `feature/frontend-buch-liste` | `develop` | `f12f775` | **F2 fertig, 2. Review-Runde eingearbeitet** | [#4](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/4) → `develop`, bereit fürs Review |
 | `feature/frontend-buch-detail` | `develop` | `7847329` | **F3 fertig, von Sülo bestätigt** | [#5](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/5) → `develop`, bereit fürs Review |
 | `docs/api-vertrag` | `develop` | `222dbf7` | **API-Vertrag, 2. Review-Runde eingearbeitet** | [#2](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/2) → `develop` |
 | `docs/handoff` | `develop` | dieses Dokument | Handoff + Fortschritt | [#3](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/3) ✅ gemergt · Folge-PR für dieses Update |
@@ -55,6 +55,7 @@ Dieses Dokument übergibt den kompletten Projektstand an einen neuen Agenten ode
 | #2 | `COLLATE NOCASE` nur ASCII; 204 mit leerem Body, Fehler inkl. 404/405 als JSON | `222dbf7` |
 | #4 | Bei doppelten Parametern zählt der erste auch, wenn er leer ist (`?suchbegriff&suchbegriff=Mann` = keine Suche) | `c55b63a` |
 | #5 (Hinweis) | 404 von `/api/ausleihen` ist kein „Buch nicht gefunden“ | `7847329` |
+| #4 (eigener Fund beim B2-Test) | Fehlgeschlagenes Löschen (`409`) ließ die ganze Tabelle verschwinden → eigener Fehlerzustand fürs Löschen | `f12f775` |
 
 **Runde 1:** Sülo hat alle PRs mit seinem Agenten reviewt. Alle Punkte sind umgesetzt; die Threads hat Sülo aufgelöst.
 
@@ -118,7 +119,6 @@ Alle Zustände stehen in der URL: `?suchbegriff=&genre=&sortierung=&richtung=ab&
 | Aufgabe | Abhängig von | ca. Aufwand |
 | --- | --- | --- |
 | **Sülos Backend-PRs #8–#10 reviewen** (B3 → B5; #6 und #7 approved – offene Anmerkungen: Seed-Fristen nach Vertrag, `geloescht` im Vertrag dokumentieren, CHECK `rueckgabe_am >= ausgeliehen_am`; ISBN/Jahr/JSON-404 kommen mit B4) | – | 45–60 min |
-| **Bug Liste:** schlägt Löschen fehl (z. B. `409`), verschwindet die ganze Tabelle – Lade- und Aktionsfehler in `BuecherListeView.vue` trennen | – | 10 min |
 | **F4 Formulare:** Validierung pro Feld (ISBN, Jahr), Backend-`felder`-Fehler am Feld anzeigen | Vertrag (Fehlerformat) | 45–60 min |
 | **F5 Ausleihen-UI:** ausleihen, zurückgeben, verlängern | Sülos B3 | 3 h |
 | **F6 Design/UX:** Tabelle responsive (läuft bei schmalem Fenster über), Barrierefreiheit | – | 2–4 h |
