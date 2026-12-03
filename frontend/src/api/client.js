@@ -11,12 +11,15 @@ const BASIS_PFAD = '/api'
  * Fehler aus der API. `status` ist der HTTP-Status (z. B. 404) oder 0,
  * wenn der Server gar nicht erreichbar war. Damit können Views z. B.
  * „nicht gefunden“ sicher von einem Serverfehler unterscheiden.
+ * `felder` enthält bei einem 400 die Meldungen pro Feld aus dem
+ * Backend-Fehlerformat { fehler, felder } (API-Vertrag, Abschnitt 5).
  */
 export class ApiFehler extends Error {
-  constructor(nachricht, status) {
+  constructor(nachricht, status, felder = {}) {
     super(nachricht)
     this.name = 'ApiFehler'
     this.status = status
+    this.felder = felder
   }
 }
 
@@ -48,13 +51,15 @@ export async function request(pfad, optionen = {}) {
       antwort.status >= 500
         ? `Serverfehler (HTTP ${antwort.status}). Läuft das Backend?`
         : `HTTP ${antwort.status}`
+    let felder = {}
     try {
       const daten = await antwort.json()
       if (daten?.fehler) nachricht = daten.fehler
+      if (daten?.felder && typeof daten.felder === 'object') felder = daten.felder
     } catch {
       // Keine JSON-Fehlermeldung vorhanden – Statuscode reicht.
     }
-    throw new ApiFehler(nachricht, antwort.status)
+    throw new ApiFehler(nachricht, antwort.status, felder)
   }
 
   return antwort.status === 204 ? null : antwort.json()
