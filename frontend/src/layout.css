@@ -1,0 +1,66 @@
+/*
+ * F6 – Layout für schmale Bildschirme (Handy, schmales Fenster).
+ * Eigene Datei, damit sie nicht mit Änderungen in style.css kollidiert.
+ * Wird in main.js nach style.css geladen und überschreibt dort gezielt.
+ */
+
+/* Breite Tabellen scrollen innerhalb ihrer Karte, statt die ganze Seite
+   rechts aus dem Bild zu schieben. Die Tabelle bleibt eine echte Tabelle
+   (wichtig für Screenreader). */
+.karte {
+  overflow-x: auto;
+}
+
+/* Aktionen in einer Tabellenzeile nicht untereinander quetschen. */
+td .aktionen {
+  flex-wrap: nowrap;
+}
+
+@media (max-width: 720px) {
+  .app-header {
+    flex-wrap: wrap;
+    padding: 0.75rem 1rem;
+  }
+
+  .app-main {
+    padding: 1rem;
+  }
+
+  h1 {
+    font-size: 1.4rem;
+  }
+
+  /* Seitenkopf: Überschrift und Button untereinander statt nebeneinander. */
+  .seitenkopf {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .seitenkopf .button,
+  .seitenkopf .aktionen {
+    align-self: flex-start;
+  }
+
+  .karte {
+    padding: 1rem;
+  }
+
+  /* Tabellen behalten eine lesbare Mindestbreite und scrollen dann. */
+  .karte > table {
+    min-width: 40rem;
+  }
+
+  /* Detailfelder: Beschriftung über dem Wert statt daneben. */
+  .detailfelder {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+
+  .detailfelder dd {
+    margin-bottom: 0.6rem;
+  }
+
+  .formular-aktionen {
+    flex-wrap: wrap;
+  }
+}
