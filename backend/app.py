@@ -4,6 +4,7 @@ from flask import Flask, g
 from flask_cors import CORS
 from sqlalchemy.orm import Session
 
+from api.ausleihen import ausleihen_api
 from api.routes import api
 from datenbank import datenbank_engine
 
@@ -30,6 +31,7 @@ def create_app(config=None) -> Flask:
 
     CORS(app)  # erlaubt dem Vue-Dev-Server (localhost:5173) den Zugriff
     app.register_blueprint(api)
+    app.register_blueprint(ausleihen_api)
     return app
 
 

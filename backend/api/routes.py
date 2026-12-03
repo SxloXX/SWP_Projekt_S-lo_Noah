@@ -1,4 +1,4 @@
-"""REST-Endpunkte für den Buchkatalog und die Ausleihen-Liste."""
+"""REST-Endpunkte für den Buchkatalog."""
 
 from flask import Blueprint, g, jsonify, request
 from sqlalchemy import select, update
@@ -32,21 +32,6 @@ def _buch_json(buch, verfuegbar):
         "erscheinungsjahr": buch.erscheinungsjahr,
         "genre": buch.genre,
         "verfuegbar": verfuegbar,
-    }
-
-
-def _ausleihe_json(ausleihe):
-    return {
-        "id": ausleihe.id,
-        "buch_id": ausleihe.buch_id,
-        "mitglied": ausleihe.mitglied.name,
-        "mitglied_id": ausleihe.mitglied_id,
-        "ausgeliehen_am": ausleihe.ausgeliehen_am.isoformat(),
-        "rueckgabe_am": ausleihe.rueckgabe_am.isoformat(),
-        "zurueckgegeben_am": (
-            ausleihe.zurueckgegeben_am.isoformat() if ausleihe.zurueckgegeben_am else None
-        ),
-        "verlaengerungen": ausleihe.verlaengerungen,
     }
 
 
@@ -161,9 +146,3 @@ def buch_loeschen(buch_id):
         return fehler("Buch hat eine aktive Ausleihe", 409)
     g.db.commit()
     return "", 204
-
-
-@api.get("/ausleihen")
-def ausleihen_liste():
-    ausleihen = g.db.scalars(select(Ausleihe).order_by(Ausleihe.id))
-    return jsonify([_ausleihe_json(ausleihe) for ausleihe in ausleihen])
