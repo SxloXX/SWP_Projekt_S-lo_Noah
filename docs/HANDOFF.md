@@ -31,13 +31,14 @@ Dieses Dokument übergibt den kompletten Projektstand an einen neuen Agenten ode
 | `feature/frontend-buch-liste` | `develop` | `f12f775` | **F2 fertig, 2. Review-Runde eingearbeitet** | [#4](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/4) → `develop`, bereit fürs Review |
 | `feature/frontend-buch-detail` | `develop` | `7847329` | **F3 fertig, von Sülo bestätigt** | [#5](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/5) → `develop`, bereit fürs Review |
 | `feature/frontend-buch-formulare` | `develop` | `810ba1d` | **F4 Formulare: Validierung, Fehler am Feld, Backend-`felder`, Fokus** | [#12](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/12) → `develop`, Review durch Sülo offen |
-| `docs/api-vertrag` | `develop` | `222dbf7` | **API-Vertrag, 2. Review-Runde eingearbeitet** | [#2](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/2) → `develop` |
+| `feature/frontend-design` | `develop` | `fe6dc08` | **F6 Teil 1: responsive Layout (`layout.css`), Fokusrahmen, „Zum Inhalt springen“** | [#13](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/13) → `develop`, Review durch Sülo offen |
+| `docs/api-vertrag` | `develop` | `222dbf7` | **API-Vertrag (casefold-Sortierung)** | [#2](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/2) ✅ gemergt (2026-12-03) |
 | `docs/handoff` | `develop` | dieses Dokument | Handoff + Fortschritt | [#3](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/3) ✅ gemergt · Folge-PR für dieses Update |
-| `feature/backend-datenmodell` | `develop` | – | B1 Datenmodell, Migration, Seed, `docs/DATENMODELL.md` (Sülo) | [#6](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/6) ✅ von Noah approved (2026-12-03), Merge durch Sülo offen |
-| `feature/backend-db-binding` | B1 | – | B2 Flask an SQLite (Sülo) | [#7](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/7) ✅ von Noah approved (2026-12-03), mit Vue-Frontend getestet |
-| `feature/backend-ausleihen-api` | B2 | – | B3 Ausleihen + Stammdaten (Sülo) | [#8](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/8) ✅ von Noah approved (2026-12-03), 31 API-Fälle geprüft |
-| `feature/backend-validation-search` | B3 | – | B4 Suche, Pagination, Validierung (Sülo) | [#9](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/9) ✅ von Noah approved (2026-12-03), F2 läuft unverändert dagegen |
-| `feature/backend-tests` | B4 | – | B5 Tests + API-Doku (Sülo) | [#10](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/10) ✅ von Noah approved (2026-12-03), 11 pytest-Tests grün, Mutationsprobe bestanden |
+| `feature/backend-datenmodell` | `develop` | – | B1 Datenmodell, Migration, Seed, `docs/DATENMODELL.md` (Sülo) | [#6](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/6) ✅ approved und gemergt (2026-12-03), Merge durch Sülo offen |
+| `feature/backend-db-binding` | B1 | – | B2 Flask an SQLite (Sülo) | [#7](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/7) ✅ approved und gemergt (2026-12-03), mit Vue-Frontend getestet |
+| `feature/backend-ausleihen-api` | B2 | – | B3 Ausleihen + Stammdaten (Sülo) | [#8](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/8) ✅ approved und gemergt (2026-12-03), 31 API-Fälle geprüft |
+| `feature/backend-validation-search` | B3 | – | B4 Suche, Pagination, Validierung (Sülo) | [#9](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/9) ✅ approved und gemergt (2026-12-03), F2 läuft unverändert dagegen |
+| `feature/backend-tests` | B4 | – | B5 Tests + API-Doku (Sülo) | [#10](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/10) ✅ approved und gemergt (2026-12-03), 11 pytest-Tests grün, Mutationsprobe bestanden |
 
 - F2 und F3 bauen auf F1 auf. **Merge-Reihenfolge:** F1 → dann F2 und F3. Vertrag und Handoff unabhängig.
 - Seit dem Review werden Branches per **Merge** aktualisiert, nicht per Rebase (kein Force-Push, Review-Kommentare bleiben an ihren Zeilen): `develop` ist in F1 gemergt, F1 in F2 und F3.
@@ -120,7 +121,7 @@ Alle Zustände stehen in der URL: `?suchbegriff=&genre=&sortierung=&richtung=ab&
 | Aufgabe | Abhängig von | ca. Aufwand |
 | --- | --- | --- |
 | Detailseite zeigt Jahr `0` als „–“ (`erscheinungsjahr || '–'` in `BuchDetailView.vue`) – kleiner Fix nach Merge von #5 | Merge von #5 | 5 min |
-| **F5 Ausleihen-UI:** ausleihen, zurückgeben, verlängern (Endpunkte in B3 fertig und getestet; `?buch_id=` und `?aktiv=` nutzen) | Merge von B3 (#8) | 3 h |
+| **F5 Ausleihen-UI:** ausleihen, zurückgeben, verlängern (Endpunkte in B3 fertig und getestet; `?buch_id=` und `?aktiv=` nutzen) | ✅ B3 ist gemergt – kann starten | 2–3 h |
 | **F6 Design/UX:** Tabelle responsive (läuft bei schmalem Fenster über), Barrierefreiheit | – | 2–4 h |
 | Checkbox „Verfügbar“ aus dem Formular entfernen – ab B2 wirkungslos (Backend ignoriert sie, getestet) | Merge von B2 | 15 min |
 | Nach Merge von B4: Listenantwort statt Frontend-Filter, Sortierung vom Backend übernehmen. Achtung: Backend sortiert per `casefold` (Umlaute hinter z), F2 bisher deutsch – Reihenfolge bei Umlauten ändert sich | Merge von B4 (#9) | 30–45 min |
@@ -129,7 +130,7 @@ Alle Zustände stehen in der URL: `?suchbegriff=&genre=&sortierung=&richtung=ab&
 
 - 2. Runde Review von #2 und #4 (Restpunkte umgesetzt), dann #2 mergen
 - PRs #6–#10 (B1–B5) sind offen und warten auf Noahs Review; `docs/DATENMODELL.md` ist in #6 enthalten
-- **#6–#10 mergen** (alle von Noah approved, Reihenfolge B1 → B5, jeweils Merge-Commit)
+- ✅ #6–#10 und #2 gemergt (2026-12-03). Offen: Review/Merge von #11, #4, #5, #12, #13
 - Offene, nicht blockierende Anmerkungen aus Noahs Reviews: Seed-Fristen nach Vertrag (28 Tage), `geloescht` im Vertrag dokumentieren, CHECK `rueckgabe_am >= ausgeliehen_am`, `errorhandler(Exception)` für JSON-500, README: casefold/Umlaute, JSON bei 404/405, Hinweis `py`
 - B6 (Auth, optional) – sichert u. a. `/api/mitglieder` (E-Mail-Adressen) ab
 
