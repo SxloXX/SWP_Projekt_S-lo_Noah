@@ -66,13 +66,20 @@ function kopie(element) {
   return element ? { ...element } : null
 }
 
+// Nur für den Mock-Modus: so nah wie möglich an Pythons casefold() im
+// Backend (API-Vertrag 4.5) – Kleinschreibung und ß → ss, damit z. B.
+// „STRASSE“ auch „Straße“ findet.
+function vereinheitlichen(text) {
+  return String(text).toLocaleLowerCase('de').replace(/ß/g, 'ss')
+}
+
 function suchbegriffPasst(buch, suchbegriff) {
   if (!suchbegriff) return true
   // String(): robust, falls doch ein Nicht-String ankommt.
-  const begriff = String(suchbegriff).trim().toLocaleLowerCase('de')
+  const begriff = vereinheitlichen(String(suchbegriff).trim())
   return (
-    buch.titel.toLocaleLowerCase('de').includes(begriff) ||
-    buch.autor.toLocaleLowerCase('de').includes(begriff)
+    vereinheitlichen(buch.titel).includes(begriff) ||
+    vereinheitlichen(buch.autor).includes(begriff)
   )
 }
 
@@ -95,12 +102,10 @@ export async function ladeBuecher(params = {}) {
   if (params.suchbegriff) abfrage.set('suchbegriff', params.suchbegriff)
   if (params.genre) abfrage.set('genre', params.genre)
   const query = abfrage.toString()
-  const buecher = await request(`/buecher${query ? `?${query}` : ''}`)
-
-  // Das Backend wertet suchbegriff/genre noch nicht aus (kommt mit B4).
-  // Bis dahin filtern wir zusätzlich hier – auf bereits gefilterte Daten
-  // angewendet ändert das nichts, die Stelle kann danach entfallen.
-  return filtereBuecher(buecher, params)
+  // Seit B4 filtert das Backend selbst (casefold, siehe API-Vertrag 4.5).
+  // Sein Ergebnis wird unverändert übernommen – ein zweiter Filter hier
+  // würde Treffer wie „STRASSE“ → „Straße“ wieder entfernen.
+  return request(`/buecher${query ? `?${query}` : ''}`)
 }
 
 /** Alle vorkommenden Genres, alphabetisch – für den Genre-Filter. */

@@ -59,4 +59,4 @@ Der Zustand der Liste steht in der URL, damit Links und der Zurück-Button funkt
 | `richtung` | `ab` für absteigend | aufsteigend |
 | `seite` | Seitennummer ab 1, 10 Bücher pro Seite | `1` |
 
-Die Namen entsprechen `docs/API_VERTRAG.md`, Abschnitt 4. Sobald das Backend sie auswertet (B4), entfallen die Filter-Fallbacks in `src/api/buecher.js` und `BuecherListeView.vue`.
+Die Namen entsprechen `docs/API_VERTRAG.md`, Abschnitt 4. `suchbegriff` und `genre` filtert seit B4 das Backend (casefold, z. B. „STRASSE“ findet „Straße“); im API-Modus übernimmt `src/api/buecher.js` dessen Ergebnis unverändert, nur der Mock-Modus filtert selbst. Sortierung und Seiten laufen noch im Frontend – Umstellung auf die Listenantwort folgt.
