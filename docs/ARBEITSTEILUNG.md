@@ -78,7 +78,7 @@ Als Startpunkt dient der vorhandene Branch `feature/backend-flask-api`; neue Pak
 | Paket | Wer | Status | Branch |
 | --- | --- | --- | --- |
 | Phase 0 API-Vertrag | Noah | 🟡 2. Review-Runde eingearbeitet, Merge offen (#2) | `docs/api-vertrag` |
-| Phase 0 Datenmodell | Sülo | 🟡 in PR #6 (B1), Review durch Noah offen | `feature/backend-datenmodell` |
+| Phase 0 Datenmodell | Sülo | 🟢 in PR #6 (B1), von Noah approved, Merge offen | `feature/backend-datenmodell` |
 | F1 API-Client | Noah | ✅ in `develop` gemergt (#1) | `feature/frontend-api-binding` |
 | F2 Listenansicht | Noah | 🟢 fertig (Filter/Pagination bis B4 im Frontend), 2. Review-Runde eingearbeitet, bereit zum Merge (#4) | `feature/frontend-buch-liste` |
 | F3 Detailansicht | Noah | 🟢 fertig, von Sülo bestätigt, bereit zum Merge (#5) | `feature/frontend-buch-detail` |
