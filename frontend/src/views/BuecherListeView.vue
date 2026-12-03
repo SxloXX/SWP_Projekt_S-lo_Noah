@@ -10,7 +10,10 @@ const router = useRouter()
 const buecher = ref([])
 const genres = ref([])
 const laden = ref(true)
+// fehler = Laden der Liste ist fehlgeschlagen (Tabelle wird ausgeblendet).
+// aktionsFehler = eine Aktion wie Löschen ist fehlgeschlagen (Tabelle bleibt).
 const fehler = ref('')
+const aktionsFehler = ref('')
 
 // Ein Query-Parameter kann laut Vue Router ein String, ein Array (bei
 // doppelten Werten wie ?suchbegriff=a&suchbegriff=b) oder null sein
@@ -175,12 +178,16 @@ async function ladenGenres() {
 
 async function loeschen(buch) {
   if (!window.confirm(`„${buch.titel}“ wirklich löschen?`)) return
+  aktionsFehler.value = ''
   try {
     await loescheBuch(buch.id)
-    await Promise.all([ladenBuecher(), ladenGenres()])
   } catch (error) {
-    fehler.value = error.message || 'Buch konnte nicht gelöscht werden.'
+    // Eigener Fehlerzustand: Die Liste bleibt sichtbar, z. B. bei 409
+    // („Buch hat eine aktive Ausleihe“).
+    aktionsFehler.value = error.message || 'Buch konnte nicht gelöscht werden.'
+    return
   }
+  await Promise.all([ladenBuecher(), ladenGenres()])
 }
 
 watch([suchbegriff, genre], ladenBuecher)
@@ -237,6 +244,9 @@ onMounted(() => {
 
       <p v-if="laden" class="leer">Lade Bücher …</p>
       <p v-if="fehler" class="fehler">{{ fehler }}</p>
+      <p v-if="aktionsFehler" class="fehler fehler--abstand" role="alert">
+        {{ aktionsFehler }}
+      </p>
 
       <table v-if="!laden && !fehler && buecher.length">
         <thead>

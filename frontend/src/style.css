@@ -254,6 +254,10 @@ a {
   margin-top: 1rem;
 }
 
+.fehler.fehler--abstand {
+  margin-bottom: 1.25rem;
+}
+
 .fehler {
   margin: 0;
   padding: 0.6rem 0.8rem;
