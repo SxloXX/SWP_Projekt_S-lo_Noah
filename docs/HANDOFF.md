@@ -30,6 +30,7 @@ Dieses Dokument übergibt den kompletten Projektstand an einen neuen Agenten ode
 | `feature/frontend-api-binding` | `develop` | `e352575` | **F1 – in `develop` gemergt** | [#1](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/1) ✅ gemergt |
 | `feature/frontend-buch-liste` | `develop` | `f12f775` | **F2 fertig, 2. Review-Runde eingearbeitet** | [#4](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/4) → `develop`, bereit fürs Review |
 | `feature/frontend-buch-detail` | `develop` | `7847329` | **F3 fertig, von Sülo bestätigt** | [#5](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/5) → `develop`, bereit fürs Review |
+| `feature/frontend-buch-formulare` | `develop` | `810ba1d` | **F4 Formulare: Validierung, Fehler am Feld, Backend-`felder`, Fokus** | [#12](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/12) → `develop`, Review durch Sülo offen |
 | `docs/api-vertrag` | `develop` | `222dbf7` | **API-Vertrag, 2. Review-Runde eingearbeitet** | [#2](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/2) → `develop` |
 | `docs/handoff` | `develop` | dieses Dokument | Handoff + Fortschritt | [#3](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/3) ✅ gemergt · Folge-PR für dieses Update |
 | `feature/backend-datenmodell` | `develop` | – | B1 Datenmodell, Migration, Seed, `docs/DATENMODELL.md` (Sülo) | [#6](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/6) ✅ von Noah approved (2026-12-03), Merge durch Sülo offen |
@@ -118,7 +119,7 @@ Alle Zustände stehen in der URL: `?suchbegriff=&genre=&sortierung=&richtung=ab&
 
 | Aufgabe | Abhängig von | ca. Aufwand |
 | --- | --- | --- |
-| **F4 Formulare:** Validierung pro Feld (ISBN, Jahr), Backend-`felder`-Fehler am Feld anzeigen | Vertrag (Fehlerformat) | 45–60 min |
+| Detailseite zeigt Jahr `0` als „–“ (`erscheinungsjahr || '–'` in `BuchDetailView.vue`) – kleiner Fix nach Merge von #5 | Merge von #5 | 5 min |
 | **F5 Ausleihen-UI:** ausleihen, zurückgeben, verlängern (Endpunkte in B3 fertig und getestet; `?buch_id=` und `?aktiv=` nutzen) | Merge von B3 (#8) | 3 h |
 | **F6 Design/UX:** Tabelle responsive (läuft bei schmalem Fenster über), Barrierefreiheit | – | 2–4 h |
 | Checkbox „Verfügbar“ aus dem Formular entfernen – ab B2 wirkungslos (Backend ignoriert sie, getestet) | Merge von B2 | 15 min |
