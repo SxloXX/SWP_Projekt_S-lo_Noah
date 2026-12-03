@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { aendereBuch, ladeBuch, legeBuchAn } from '../api/buecher'
 import { istNichtGefunden } from '../api/client'
@@ -54,6 +54,14 @@ const feldFehler = reactive({})
 
 function feldFehlerLeeren() {
   for (const name of Object.keys(feldFehler)) delete feldFehler[name]
+}
+
+// Setzt den Fokus auf das erste Feld (in Formular-Reihenfolge) mit Fehler,
+// damit Tastatur- und Screenreader-Nutzer:innen direkt dort landen.
+async function erstesFehlerfeldFokussieren() {
+  await nextTick()
+  const erstes = FELDER.find((feld) => feldFehler[feld.name])
+  if (erstes) document.getElementById(erstes.id)?.focus()
 }
 
 function beschreibung(feld) {
@@ -121,6 +129,7 @@ async function speichern() {
   if (Object.keys(pruefung).length) {
     Object.assign(feldFehler, pruefung)
     fehler.value = 'Bitte die markierten Felder korrigieren.'
+    erstesFehlerfeldFokussieren()
     return
   }
 
@@ -143,7 +152,21 @@ async function speichern() {
       : await legeBuchAn(daten)
     router.push(`/buecher/${gespeichert.id}`)
   } catch (error) {
-    fehler.value = error.message || 'Buch konnte nicht gespeichert werden.'
+    // 400 mit { felder } vom Backend: Meldungen an die passenden Felder.
+    // Felder, die es im Formular nicht gibt, landen in der Meldung oben.
+    const felder = error.status === 400 ? error.felder ?? {} : {}
+    const bekannt = new Set(FELDER.map((feld) => feld.name))
+    const unbekannt = []
+    for (const [name, meldung] of Object.entries(felder)) {
+      if (bekannt.has(name)) feldFehler[name] = meldung
+      else unbekannt.push(`${name}: ${meldung}`)
+    }
+    if (Object.keys(feldFehler).length) {
+      fehler.value = ['Bitte die markierten Felder korrigieren.', ...unbekannt].join(' ')
+      erstesFehlerfeldFokussieren()
+    } else {
+      fehler.value = [error.message || 'Buch konnte nicht gespeichert werden.', ...unbekannt].join(' ')
+    }
   } finally {
     speichert.value = false
   }
