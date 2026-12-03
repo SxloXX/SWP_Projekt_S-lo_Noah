@@ -7,7 +7,9 @@ from sqlalchemy.dialects.sqlite import insert
 from models.ausleihe import Ausleihe
 from models.buch import Autor, Buch
 
-from . import fehler
+from . import MAX_ID, fehler
+from .buchdaten import buch_daten
+from .katalog import katalog_antwort
 
 api = Blueprint("api", __name__, url_prefix="/api")
 
@@ -35,30 +37,6 @@ def _buch_json(buch, verfuegbar):
     }
 
 
-def _buch_daten(daten, *, neu):
-    felder = {}
-    werte = {}
-    for feld, maximum in (("titel", 200), ("autor", 200), ("isbn", 17), ("genre", 50)):
-        pflicht = feld in ("titel", "autor")
-        if feld not in daten and not (neu and pflicht):
-            continue
-        wert = daten.get(feld)
-        if not isinstance(wert, str) or len(wert.strip()) > maximum or (pflicht and not wert.strip()):
-            minimum = 1 if pflicht else 0
-            felder[feld] = f"muss ein Text mit {minimum} bis {maximum} Zeichen sein"
-        else:
-            werte[feld] = wert.strip()
-
-    if "erscheinungsjahr" in daten:
-        jahr = daten["erscheinungsjahr"]
-        if jahr is None or (type(jahr) is int and 0 <= jahr <= 9999):
-            werte["erscheinungsjahr"] = jahr
-        else:
-            felder["erscheinungsjahr"] = "muss eine Jahreszahl oder null sein"
-
-    return werte, felder
-
-
 def _autor_zuordnen(werte):
     if "autor" in werte:
         name = werte.pop("autor")
@@ -68,11 +46,10 @@ def _autor_zuordnen(werte):
 
 @api.get("/buecher")
 def buecher_liste():
-    zeilen = g.db.execute(_buch_abfrage().order_by(Buch.id))
-    return jsonify([_buch_json(*zeile) for zeile in zeilen])
+    return katalog_antwort(_buch_abfrage(), _buch_json)
 
 
-@api.get("/buecher/<int:buch_id>")
+@api.get(f"/buecher/<int(max={MAX_ID}):buch_id>")
 def buch_detail(buch_id):
     zeile = g.db.execute(_buch_abfrage().where(Buch.id == buch_id)).one_or_none()
     if zeile is None:
@@ -85,7 +62,7 @@ def buch_anlegen():
     daten = request.get_json(silent=True)
     if not isinstance(daten, dict):
         return fehler("JSON-Objekt erwartet", 400)
-    werte, felder = _buch_daten(daten, neu=True)
+    werte, felder = buch_daten(daten, neu=True)
     if felder:
         return fehler("Buchdaten sind ungültig", 400, felder)
 
@@ -98,7 +75,7 @@ def buch_anlegen():
     return jsonify(antwort), 201
 
 
-@api.put("/buecher/<int:buch_id>")
+@api.put(f"/buecher/<int(max={MAX_ID}):buch_id>")
 def buch_aendern(buch_id):
     buch = g.db.execute(_buch_abfrage().where(Buch.id == buch_id)).one_or_none()
     if buch is None:
@@ -107,7 +84,7 @@ def buch_aendern(buch_id):
     daten = request.get_json(silent=True)
     if not isinstance(daten, dict):
         return fehler("JSON-Objekt erwartet", 400)
-    werte, felder = _buch_daten(daten, neu=False)
+    werte, felder = buch_daten(daten, neu=False)
     if felder:
         return fehler("Buchdaten sind ungültig", 400, felder)
     if not werte:
@@ -130,7 +107,7 @@ def buch_aendern(buch_id):
     return jsonify(antwort)
 
 
-@api.delete("/buecher/<int:buch_id>")
+@api.delete(f"/buecher/<int(max={MAX_ID}):buch_id>")
 def buch_loeschen(buch_id):
     ergebnis = g.db.execute(
         update(Buch)

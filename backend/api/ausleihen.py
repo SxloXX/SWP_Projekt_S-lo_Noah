@@ -9,14 +9,13 @@ from sqlalchemy.dialects.sqlite import insert
 from models.ausleihe import Ausleihe, Mitglied
 from models.buch import Autor, Buch
 
-from . import fehler
+from . import MAX_ID, fehler
 
 ausleihen_api = Blueprint("ausleihen", __name__, url_prefix="/api")
 
 AUSLEIHFRIST = timedelta(days=28)
 VERLAENGERUNG_TAGE = 14
 MAX_VERLAENGERUNGEN = 2
-MAX_ID = 2**63 - 1
 AKTIV = Ausleihe.zurueckgegeben_am.is_(None)
 
 
@@ -111,7 +110,7 @@ def ausleihe_anlegen():
     return fehler("Buch ist bereits ausgeliehen", 409)
 
 
-@ausleihen_api.put("/ausleihen/<int(max=9223372036854775807):ausleihe_id>/rueckgabe")
+@ausleihen_api.put(f"/ausleihen/<int(max={MAX_ID}):ausleihe_id>/rueckgabe")
 def ausleihe_zurueckgeben(ausleihe_id):
     geaendert = g.db.scalar(
         update(Ausleihe)
@@ -126,7 +125,7 @@ def ausleihe_zurueckgeben(ausleihe_id):
     return fehler("Buch wurde bereits zurückgegeben", 409)
 
 
-@ausleihen_api.put("/ausleihen/<int(max=9223372036854775807):ausleihe_id>/verlaengerung")
+@ausleihen_api.put(f"/ausleihen/<int(max={MAX_ID}):ausleihe_id>/verlaengerung")
 def ausleihe_verlaengern(ausleihe_id):
     geaendert = g.db.scalar(
         update(Ausleihe)
