@@ -34,7 +34,7 @@ Dieses Dokument übergibt den kompletten Projektstand an einen neuen Agenten ode
 | `feature/frontend-design` | `develop` | `fe6dc08` | **F6 Teil 1: responsive Layout (`layout.css`), Fokusrahmen, „Zum Inhalt springen“** | [#13](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/13) → `develop`, Review durch Sülo offen |
 | `docs/api-vertrag` | `develop` | `222dbf7` | **API-Vertrag (casefold-Sortierung)** | [#2](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/2) ✅ gemergt (2026-12-03) |
 | `docs/handoff` | `develop` | dieses Dokument | Handoff + Fortschritt | [#3](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/3) ✅ gemergt · Folge-PR für dieses Update |
-| `feature/backend-datenmodell` | `develop` | – | B1 Datenmodell, Migration, Seed, `docs/DATENMODELL.md` (Sülo) | [#6](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/6) ✅ approved und gemergt (2026-12-03), Merge durch Sülo offen |
+| `feature/backend-datenmodell` | `develop` | – | B1 Datenmodell, Migration, Seed, `docs/DATENMODELL.md` (Sülo) | [#6](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/6) ✅ approved und gemergt (2026-12-03) |
 | `feature/backend-db-binding` | B1 | – | B2 Flask an SQLite (Sülo) | [#7](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/7) ✅ approved und gemergt (2026-12-03), mit Vue-Frontend getestet |
 | `feature/backend-ausleihen-api` | B2 | – | B3 Ausleihen + Stammdaten (Sülo) | [#8](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/8) ✅ approved und gemergt (2026-12-03), 31 API-Fälle geprüft |
 | `feature/backend-validation-search` | B3 | – | B4 Suche, Pagination, Validierung (Sülo) | [#9](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/9) ✅ approved und gemergt (2026-12-03), F2 läuft unverändert dagegen |
