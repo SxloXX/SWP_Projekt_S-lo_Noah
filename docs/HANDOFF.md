@@ -1,6 +1,6 @@
 # Agent-Übergabe – Bücherei-Portal
 
-Stand: 2026-12-02
+Stand: 2026-12-03
 
 Dieses Dokument übergibt den kompletten Projektstand an einen neuen Agenten oder an Sülo. Bitte zusätzlich `README.md`, `CONTRIBUTING.md`, `docs/ARBEITSTEILUNG.md` und – sobald gemergt – `docs/API_VERTRAG.md` lesen.
 
@@ -28,12 +28,12 @@ Dieses Dokument übergibt den kompletten Projektstand an einen neuen Agenten ode
 | `main` | – | Release – Hash mit `git log` prüfen | Gerüst, Arbeitsteilung, Handoff | – |
 | `develop` | – | Integration – Hash mit `git log` prüfen | alles Gemergte | – |
 | `feature/frontend-api-binding` | `develop` | `e352575` | **F1 – in `develop` gemergt** | [#1](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/1) ✅ gemergt |
-| `feature/frontend-buch-liste` | `develop` | `28f730d` | **F2 fertig, 3. Review-Runde eingearbeitet** | [#4](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/4) → `develop`, Re-Review durch Sülo offen |
-| `feature/frontend-buch-detail` | `develop` | `822a420` | **F3 fertig, Ausleihen-Ladefehler behoben** | [#5](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/5) → `develop`, Re-Review durch Sülo offen |
-| `feature/frontend-buch-formulare` | `develop` | `bdab223` | **F4 Formulare: Validierung, Fehler am Feld, Backend-`felder`, Fokus; ohne Checkbox „Verfügbar“** | [#12](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/12) → `develop`, Re-Review durch Sülo offen |
-| `feature/frontend-design` | `develop` | `fe6dc08` | **F6 Teil 1: responsive Layout (`layout.css`), Fokusrahmen, „Zum Inhalt springen“** | [#13](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/13) → `develop`, Review durch Sülo offen |
+| `feature/frontend-buch-liste` | `develop` | `28f730d` | **F2 – in `develop` gemergt** | [#4](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/4) ✅ gemergt (2026-12-03) |
+| `feature/frontend-buch-detail` | `develop` | `822a420` | **F3 – in `develop` gemergt** | [#5](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/5) ✅ gemergt (2026-12-03) |
+| `feature/frontend-buch-formulare` | `develop` | `bdab223` | **F4 – in `develop` gemergt** | [#12](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/12) ✅ gemergt (2026-12-03) |
+| `feature/frontend-design` | `develop` | `a7e8493` | **F6 Teil 1: responsive Layout (`layout.css`), Fokusrahmen, „Zum Inhalt springen“; Fokus am Hauptinhalt sichtbar** | [#13](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/13) → `develop`, Re-Review durch Sülo offen |
 | `docs/api-vertrag` | `develop` | `28387d3` | **API-Vertrag – `casefold()` statt `NOCASE` (Abschnitt 4.5)** | [#2](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/2) ✅ gemergt (2026-12-03) |
-| `docs/handoff` | `develop` | dieses Dokument | Handoff + Fortschritt | [#3](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/3) ✅ gemergt · Folge-PR für dieses Update |
+| `docs/handoff` | `develop` | dieses Dokument | Handoff + Fortschritt | [#3](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/3), [#11](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/11) ✅ gemergt · Folge-PR für dieses Update |
 | `feature/backend-datenmodell` | `develop` | – | B1 Datenmodell, Migration, Seed, `docs/DATENMODELL.md` (Sülo) | [#6](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/6) ✅ approved und gemergt (2026-12-03) |
 | `feature/backend-db-binding` | B1 | – | B2 Flask an SQLite (Sülo) | [#7](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/7) ✅ approved und gemergt (2026-12-03), mit Vue-Frontend getestet |
 | `feature/backend-ausleihen-api` | B2 | – | B3 Ausleihen + Stammdaten (Sülo) | [#8](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/8) ✅ approved und gemergt (2026-12-03), 31 API-Fälle geprüft |
@@ -57,7 +57,8 @@ Dieses Dokument übergibt den kompletten Projektstand an einen neuen Agenten ode
 | #12 F4 | Checkbox „Verfügbar“ und schreibendes `verfuegbar` aus dem Formular entfernen (B2 berechnet den Wert) | `bdab223` |
 | #4 F2 | Suche „STRASSE“: B4 findet „Straße“, die zweite Filterung im Frontend entfernte den Treffer → im API-Modus Backend-Ergebnis unverändert übernehmen, Mock-Filter bleibt (mit ß → ss) | `28f730d` |
 | #5 F3 | Unbehandelte Promise-Ablehnung bei schnellem Ausleihen-Fehler; Buch verschwand → `Promise.allSettled`, Ausleihen-Fehler nur im Ausleihen-Bereich; Jahr 0 statt „–“ | `822a420` |
-| #11 Doku | Vertrags-Stand (`28387d3`, casefold), erledigte Backend-Merges, Status von #5 | dieser Commit |
+| #11 Doku | Vertrags-Stand (`28387d3`, casefold), erledigte Backend-Merges, Status von #5 | `3de58bc` |
+| #13 F6 | `#inhalt:focus { outline: none }` versteckte den Fokus nach „Zum Inhalt springen“ → `#inhalt:focus-visible` mit gelbem Rahmen | `a7e8493` |
 
 **Runde 2 (Sülo, 2026-12-02):** #1 und #3 gemergt, #5 bestätigt. Restpunkte umgesetzt:
 
@@ -129,7 +130,6 @@ Alle Zustände stehen in der URL: `?suchbegriff=&genre=&sortierung=&richtung=ab&
 
 | Aufgabe | Abhängig von | ca. Aufwand |
 | --- | --- | --- |
-| Detailseite zeigt Jahr `0` als „–“ (`erscheinungsjahr || '–'` in `BuchDetailView.vue`) – kleiner Fix nach Merge von #5 | Merge von #5 | 5 min |
 | **F5 Ausleihen-UI:** ausleihen, zurückgeben, verlängern (Endpunkte in B3 fertig und getestet; `?buch_id=` und `?aktiv=` nutzen) | ✅ B3 ist gemergt – kann starten | 2–3 h |
 | **F6 Design/UX:** Tabelle responsive (läuft bei schmalem Fenster über), Barrierefreiheit | – | 2–4 h |
 | Checkbox „Verfügbar“ aus dem Formular entfernen – ab B2 wirkungslos (Backend ignoriert sie, getestet) | Merge von B2 | 15 min |
@@ -138,7 +138,8 @@ Alle Zustände stehen in der URL: `?suchbegriff=&genre=&sortierung=&richtung=ab&
 ## 7. Offene Aufgaben – Sülo (Backend)
 
 - ✅ #6–#10 (B1–B5, inkl. `docs/DATENMODELL.md`) und #2 gemergt (2026-12-03)
-- Re-Review und Merge von #11, #4, #5, #12 (Runde-3-Fixes sind gepusht) sowie erstes Review von #13 (F6 Teil 1)
+- ✅ #11, #4, #5, #12 gemergt (2026-12-03)
+- Re-Review und Merge von #13 (F6 Teil 1, Fokus-Fix `a7e8493` gepusht)
 - Offene, nicht blockierende Anmerkungen aus Noahs Reviews: Seed-Fristen nach Vertrag (28 Tage), `geloescht` im Vertrag dokumentieren, CHECK `rueckgabe_am >= ausgeliehen_am`, `errorhandler(Exception)` für JSON-500, README: casefold/Umlaute, JSON bei 404/405, Hinweis `py`
 - B6 (Auth, optional) – sichert u. a. `/api/mitglieder` (E-Mail-Adressen) ab
 
