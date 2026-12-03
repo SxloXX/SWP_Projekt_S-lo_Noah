@@ -24,6 +24,7 @@ const ausleihen = ref([])
 const laden = ref(true)
 const nichtGefunden = ref(false)
 const fehler = ref('')
+const ausleihenFehler = ref('')
 const aktionsFehler = ref('')
 const loescht = ref(false)
 
@@ -48,43 +49,40 @@ async function ladenBuch() {
   buch.value = null
   ausleihen.value = []
 
-  // Beide Requests laufen parallel, werden aber getrennt ausgewertet:
-  // „nicht gefunden“ gilt nur für einen 404 beim Buch selbst. Ein 404 von
-  // /api/ausleihen (z. B. Route fehlt) ist ein normaler Ladefehler.
-  const buchAnfrage = ladeBuch(buchId).then(
-    (wert) => ({ wert }),
-    (fehlerBuch) => ({ fehlerBuch }),
-  )
-  const ausleihenAnfrage = ladeAusleihen()
+  ausleihenFehler.value = ''
 
-  try {
-    const { wert: geladenesBuch, fehlerBuch } = await buchAnfrage
-    if (fehlerBuch) {
-      ausleihenAnfrage.catch(() => {}) // Ergebnis wird nicht mehr gebraucht
-      if (anfrage !== letzteAnfrage) return
-      if (istNichtGefunden(fehlerBuch)) {
-        nichtGefunden.value = true
-      } else {
-        fehler.value = fehlerBuch.message || 'Buch konnte nicht geladen werden.'
-      }
-      return
-    }
-    const alleAusleihen = await ausleihenAnfrage
-    if (anfrage !== letzteAnfrage) return
-    buch.value = geladenesBuch
-    // Historie mit derselben, beim Start erfassten ID filtern.
-    // Neueste Ausleihe zuerst, jede mit berechnetem Status.
-    ausleihen.value = alleAusleihen
-      .filter((ausleihe) => ausleihe.buch_id === buchId)
-      .sort((a, b) => b.ausgeliehen_am.localeCompare(a.ausgeliehen_am))
-      .map((ausleihe) => ({ ...ausleihe, status: ausleihStatus(ausleihe) }))
-  } catch (error) {
-    // Nur noch Fehler beim Laden der Ausleihen landen hier.
-    if (anfrage !== letzteAnfrage) return
-    fehler.value = error.message || 'Ausleihen konnten nicht geladen werden.'
-  } finally {
-    if (anfrage === letzteAnfrage) laden.value = false
+  // Beide Requests laufen parallel. Promise.allSettled wartet auf beide und
+  // wirft nie – so entsteht auch dann keine unbehandelte Ablehnung, wenn die
+  // Ausleihen schneller fehlschlagen, als das Buch ankommt.
+  const [buchErgebnis, ausleihenErgebnis] = await Promise.allSettled([
+    ladeBuch(buchId),
+    ladeAusleihen(),
+  ])
+  if (anfrage !== letzteAnfrage) return
+  laden.value = false
+
+  // „Nicht gefunden“ gilt nur für einen 404 beim Buch selbst.
+  if (buchErgebnis.status === 'rejected') {
+    const fehlerBuch = buchErgebnis.reason
+    if (istNichtGefunden(fehlerBuch)) nichtGefunden.value = true
+    else fehler.value = fehlerBuch?.message || 'Buch konnte nicht geladen werden.'
+    return
   }
+  buch.value = buchErgebnis.value
+
+  // Ein Fehler bei den Ausleihen blendet das Buch nicht aus, sondern wird
+  // nur im Ausleihen-Bereich angezeigt.
+  if (ausleihenErgebnis.status === 'rejected') {
+    ausleihenFehler.value =
+      ausleihenErgebnis.reason?.message || 'Ausleihen konnten nicht geladen werden.'
+    return
+  }
+  // Historie mit derselben, beim Start erfassten ID filtern.
+  // Neueste Ausleihe zuerst, jede mit berechnetem Status.
+  ausleihen.value = ausleihenErgebnis.value
+    .filter((ausleihe) => ausleihe.buch_id === buchId)
+    .sort((a, b) => b.ausgeliehen_am.localeCompare(a.ausgeliehen_am))
+    .map((ausleihe) => ({ ...ausleihe, status: ausleihStatus(ausleihe) }))
 }
 
 async function loeschen() {
@@ -147,7 +145,8 @@ watch(() => props.id, ladenBuch, { immediate: true })
         <dt>Genre</dt>
         <dd>{{ buch.genre || '–' }}</dd>
         <dt>Erscheinungsjahr</dt>
-        <dd>{{ buch.erscheinungsjahr || '–' }}</dd>
+        <!-- ?? statt ||: das Jahr 0 ist laut Vertrag gültig und soll erscheinen -->
+        <dd>{{ buch.erscheinungsjahr ?? '–' }}</dd>
         <dt>Status</dt>
         <dd><StatusBadge :verfuegbar="buch.verfuegbar" /></dd>
       </dl>
@@ -155,7 +154,10 @@ watch(() => props.id, ladenBuch, { immediate: true })
 
     <div class="karte">
       <h2>Ausleihen</h2>
-      <table v-if="ausleihen.length">
+      <p v-if="ausleihenFehler" class="fehler" role="alert">
+        Ausleihen konnten nicht geladen werden: {{ ausleihenFehler }}
+      </p>
+      <table v-else-if="ausleihen.length">
         <thead>
           <tr>
             <th>Mitglied</th>
