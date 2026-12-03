@@ -33,7 +33,7 @@ Dieses Dokument übergibt den kompletten Projektstand an einen neuen Agenten ode
 | `docs/api-vertrag` | `develop` | `222dbf7` | **API-Vertrag, 2. Review-Runde eingearbeitet** | [#2](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/2) → `develop` |
 | `docs/handoff` | `develop` | dieses Dokument | Handoff + Fortschritt | [#3](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/3) ✅ gemergt · Folge-PR für dieses Update |
 | `feature/backend-datenmodell` | `develop` | – | B1 Datenmodell, Migration, Seed, `docs/DATENMODELL.md` (Sülo) | [#6](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/6) ✅ von Noah approved (2026-12-03), Merge durch Sülo offen |
-| `feature/backend-db-binding` | B1 | – | B2 Flask an SQLite (Sülo) | [#7](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/7) Review durch Noah offen |
+| `feature/backend-db-binding` | B1 | – | B2 Flask an SQLite (Sülo) | [#7](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/7) ✅ von Noah approved (2026-12-03), mit Vue-Frontend getestet |
 | `feature/backend-ausleihen-api` | B2 | – | B3 Ausleihen + Stammdaten (Sülo) | [#8](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/8) Review durch Noah offen |
 | `feature/backend-validation-search` | B3 | – | B4 Suche, Pagination, Validierung (Sülo) | [#9](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/9) Review durch Noah offen |
 | `feature/backend-tests` | B4 | – | B5 Tests + API-Doku (Sülo) | [#10](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/10) Review durch Noah offen |
@@ -117,11 +117,12 @@ Alle Zustände stehen in der URL: `?suchbegriff=&genre=&sortierung=&richtung=ab&
 
 | Aufgabe | Abhängig von | ca. Aufwand |
 | --- | --- | --- |
-| **Sülos Backend-PRs #7–#10 reviewen** (B2 → B5; #6 ist approved – Anmerkungen: Seed-Fristen nach Vertrag, `geloescht` im Vertrag dokumentieren, CHECK `rueckgabe_am >= ausgeliehen_am`) | – | 1–1,5 h |
+| **Sülos Backend-PRs #8–#10 reviewen** (B3 → B5; #6 und #7 approved – offene Anmerkungen: Seed-Fristen nach Vertrag, `geloescht` im Vertrag dokumentieren, CHECK `rueckgabe_am >= ausgeliehen_am`; ISBN/Jahr/JSON-404 kommen mit B4) | – | 45–60 min |
+| **Bug Liste:** schlägt Löschen fehl (z. B. `409`), verschwindet die ganze Tabelle – Lade- und Aktionsfehler in `BuecherListeView.vue` trennen | – | 10 min |
 | **F4 Formulare:** Validierung pro Feld (ISBN, Jahr), Backend-`felder`-Fehler am Feld anzeigen | Vertrag (Fehlerformat) | 45–60 min |
 | **F5 Ausleihen-UI:** ausleihen, zurückgeben, verlängern | Sülos B3 | 3 h |
 | **F6 Design/UX:** Tabelle responsive (läuft bei schmalem Fenster über), Barrierefreiheit | – | 2–4 h |
-| Checkbox „Verfügbar“ aus dem Formular entfernen | Sülos B2 (berechnetes `verfuegbar`) | 15 min |
+| Checkbox „Verfügbar“ aus dem Formular entfernen – ab B2 wirkungslos (Backend ignoriert sie, getestet) | Merge von B2 | 15 min |
 | Nach B4: Listenantwort statt Frontend-Filter, Sortierung vom Backend übernehmen | Sülos B4 | 30–45 min |
 
 ## 7. Offene Aufgaben – Sülo (Backend)
