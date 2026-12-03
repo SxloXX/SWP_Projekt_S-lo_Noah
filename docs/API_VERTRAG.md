@@ -139,7 +139,7 @@ Query-Parameter (alle optional):
 
 | Parameter | Bedeutung | Standard |
 | --- | --- | --- |
-| `suchbegriff` | Teilstring in `titel` oder `autor`, ohne Groß-/Kleinschreibung | – |
+| `suchbegriff` | Teilstring in `titel` oder `autor`, ohne Groß-/Kleinschreibung (`casefold`, siehe 4.5); `%` und `_` zählen als normale Zeichen | – |
 | `genre` | exakter Genre-Name | – |
 | `sortierung` | erlaubt: `id`, `titel`, `autor`, `genre`, `erscheinungsjahr` – alles andere → `400` | `id` |
 | `richtung` | `auf` oder `ab` | `auf` |
@@ -170,7 +170,7 @@ Sobald alle Aufrufer umgestellt und gemeinsam getestet sind, liefert `/api/buech
 2. `gesamt` = Anzahl aller Treffer **nach Filter, vor `LIMIT`/`OFFSET`**.
 3. `id` ist immer zweites Sortierkriterium, damit Seiten stabil bleiben.
 4. Leere Werte (`null`, `""`) stehen unabhängig von der Richtung immer am Ende.
-5. **Textsortierung:** mit SQLite `COLLATE NOCASE`. Das behandelt **nur ASCII-Buchstaben** (A–Z / a–z) ohne Groß-/Kleinschreibung; Umlaute (Ä/ä, Ö/ö, Ü/ü) und ß werden nach ihrem Zeichenwert verglichen, und Zahlen in Texten werden nicht numerisch sortiert. Das ist so gewollt: Das Frontend übernimmt nach B4 die Reihenfolge des Backends, statt selbst „deutsch“ zu sortieren.
+5. **Textsortierung (Suche und Sortierung):** ohne Groß-/Kleinschreibung über Pythons `str.casefold()`, als SQLite-Funktion `casefold` registriert (B4). Das gilt **auch für Umlaute** (Ä = ä, Ö = ö, Ü = ü, ß = ss). Danach wird nach Zeichenwert sortiert: Umlaute stehen deshalb **hinter z** („Ärger“ nach „Zebra“), und Zahlen in Texten werden nicht numerisch verglichen. Das ist so gewollt – keine „deutsche“ Sortierung. Das Frontend übernimmt nach B4 die Reihenfolge des Backends, statt selbst zu sortieren. *(Geändert nach Review von PR #9; ursprünglich war `COLLATE NOCASE` vorgesehen, das nur ASCII-Buchstaben gleich behandelt.)*
 6. Seite außerhalb des Bereichs → `200` mit leerem `ergebnisse`, kein Fehler.
 
 **Frontend-Stand (F2):** Die Liste schickt aktuell nur `suchbegriff` und `genre` an Flask und filtert zusätzlich selbst. `sortierung`, `richtung` und `seite` stehen nur in der Browser-URL und werden im Frontend ausgewertet (deutsche Sortierung mit numerischem Vergleich). Nach B4 werden die Frontend-Fallbacks in `frontend/src/api/buecher.js` und `BuecherListeView.vue` entfernt und die Listenantwort genutzt.
