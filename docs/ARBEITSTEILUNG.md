@@ -83,9 +83,9 @@ Als Startpunkt dient der vorhandene Branch `feature/backend-flask-api`; neue Pak
 | F2 Listenansicht | Noah | 🟢 fertig (Filter/Pagination bis B4 im Frontend), 2. Review-Runde eingearbeitet, bereit zum Merge (#4) | `feature/frontend-buch-liste` |
 | F3 Detailansicht | Noah | 🟢 fertig, von Sülo bestätigt, bereit zum Merge (#5) | `feature/frontend-buch-detail` |
 | F4 Formulare | Noah | ⚪ offen | – |
-| F5 Ausleihen-UI | Noah | ⚪ wartet auf B3 | – |
+| F5 Ausleihen-UI | Noah | ⚪ B3 approved, wartet auf Merge von #8 | – |
 | F6 Design/UX | Noah | ⚪ offen | – |
-| B1–B5 | Sülo | 🟡 PRs #6–#10 offen; #6 (B1) und #7 (B2) von Noah approved, #8–#10 Review offen | `feature/backend-*` |
+| B1–B5 | Sülo | 🟡 PRs #6–#10 offen; #6–#8 (B1–B3) von Noah approved, #9–#10 Review offen | `feature/backend-*` |
 | B6 Auth (optional) | Sülo | ⚪ offen | – |
 
 ## Gemeinsame Regeln
