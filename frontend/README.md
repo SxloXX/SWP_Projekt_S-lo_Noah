@@ -53,7 +53,7 @@ Alle Views holen ihre Daten ausschließlich über die async-Funktionen in `src/a
 - Antwortet das Backend mit `400` und `{ fehler, felder }`, landen die Meldungen ebenfalls am passenden Feld (`ApiFehler.felder` aus `src/api/client.js`). Unbekannte Feldnamen erscheinen in der Meldung oben.
 - Nach einem Fehler springt der Fokus auf das erste fehlerhafte Feld.
 - Das Formular nutzt `novalidate`, damit statt Browser-Pop-ups die eigenen Meldungen erscheinen.
-- Noch offen: Checkbox „Verfügbar“ entfernen, sobald das Backend `verfuegbar` berechnet (B2) – sie wird dort ignoriert.
+- Keine Checkbox „Verfügbar“: Das Backend berechnet `verfuegbar` aus den offenen Ausleihen (B2), das Formular schickt das Feld nicht mit.
 
 ## Offen
 

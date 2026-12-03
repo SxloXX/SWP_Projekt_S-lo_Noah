@@ -20,7 +20,6 @@ const LEERES_FORMULAR = {
   isbn: '',
   erscheinungsjahr: null,
   genre: '',
-  verfuegbar: true,
 }
 
 // Dieselbe Komponente dient für /buecher/neu und /buecher/:id/bearbeiten.
@@ -101,14 +100,15 @@ async function formularVorbereiten() {
   try {
     const buch = await ladeBuch(buchId)
     if (anfrage !== letzteAnfrage) return
-    const { titel, autor, isbn, erscheinungsjahr, genre, verfuegbar } = buch
+    // `verfuegbar` berechnet das Backend aus den Ausleihen (API-Vertrag,
+    // Entscheidung 1) – es gehört nicht ins Formular.
+    const { titel, autor, isbn, erscheinungsjahr, genre } = buch
     Object.assign(formular, {
       titel,
       autor,
-      isbn,
+      isbn: isbn ?? '',
       erscheinungsjahr,
-      genre,
-      verfuegbar,
+      genre: genre ?? '',
     })
     geladeneId.value = buchId
   } catch (error) {
@@ -231,11 +231,6 @@ watch(() => props.id, formularVorbereiten, { immediate: true })
           {{ feldFehler[feld.name] }}
         </p>
       </div>
-
-      <label class="checkbox">
-        <input v-model="formular.verfuegbar" type="checkbox" />
-        Verfügbar
-      </label>
 
       <div class="formular-aktionen">
         <button
