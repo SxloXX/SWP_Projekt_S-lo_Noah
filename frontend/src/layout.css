@@ -34,7 +34,7 @@
   z-index: 10;
   padding: 0.5rem 0.9rem;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: var(--farbe-fokus-auf-marke);
   color: var(--farbe-text);
   font: inherit;
@@ -69,7 +69,7 @@ td .aktionen {
   }
 
   h1 {
-    font-size: 1.4rem;
+    font-size: 1.375rem;
   }
 
   /* Seitenkopf: Überschrift und Button untereinander statt nebeneinander. */
