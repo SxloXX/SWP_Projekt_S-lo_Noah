@@ -191,7 +191,7 @@ export async function ladeBuecherSeite({
     )
     const start = (seite - 1) * pro_seite
     return {
-      ergebnisse: treffer.slice(start, start + pro_seite).map(kopie),
+      ergebnisse: treffer.slice(start, start + pro_seite).map(buchAntwort),
       gesamt: treffer.length,
       seite,
       pro_seite,
