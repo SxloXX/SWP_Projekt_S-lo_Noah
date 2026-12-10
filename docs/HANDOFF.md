@@ -34,6 +34,7 @@ Dieses Dokument übergibt den kompletten Projektstand an einen neuen Agenten ode
 | `feature/frontend-design` | `develop` | `a7e8493` | **F6 Teil 1: responsive Layout (`layout.css`), Fokusrahmen, „Zum Inhalt springen“; Fokus am Hauptinhalt sichtbar** | [#13](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/13) → `develop`, Re-Review durch Sülo offen |
 | `feature/frontend-ausleihen` | `develop` | `039afb4` | **F5 Ausleihen-UI: ausleihen, zurückgeben, verlängern, Übersicht mit Filter Offen/Alle** | [#15](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/15) → `develop`, Review durch Sülo offen |
 | `feature/frontend-liste-backend` | `develop` | `c35b785` | **Rest von F2: Sortierung und Seiten der Bücherliste vom Backend (B4)** | [#17](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/17) → `develop`, Review durch Sülo offen |
+| `feature/frontend-design-2` | #13 + #15 + #17 | `76a30cb` | **F6 Teil 2: Farben als Variablen, Kontraste, Typografie, Tabellen scrollen im eigenen Rahmen** | fertig und getestet, PR → `develop` folgt; **nach #13, #15 und #17 mergen** |
 | `docs/api-vertrag` | `develop` | `28387d3` | **API-Vertrag – `casefold()` statt `NOCASE` (Abschnitt 4.5)** | [#2](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/2) ✅ gemergt (2026-12-03) |
 | `docs/handoff` | `develop` | dieses Dokument | Handoff + Fortschritt | [#3](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/3), [#11](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/11) ✅ gemergt · Folge-PR für dieses Update |
 | `feature/backend-datenmodell` | `develop` | – | B1 Datenmodell, Migration, Seed, `docs/DATENMODELL.md` (Sülo) | [#6](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/6) ✅ approved und gemergt (2026-12-03) |
@@ -139,6 +140,21 @@ Ohne #13 läuft die Ausleihen-Tabelle bei schmalem Fenster rechts über; `layout
 
 Getestet im Browser gegen das echte Backend mit 21 Büchern (Umlaute, Jahr 0, leere Felder): blättern, sortieren, suchen, Löschen des letzten Buchs einer Seite, ungültige URL-Werte, Server nicht erreichbar. Der Mock-Modus liefert in 180 Parameter-Kombinationen dasselbe wie das Backend. Konfliktfrei mit #13 und #15.
 
+### F6 Teil 2 – Farben, Typografie, Tabellen (`feature/frontend-design-2`, 2026-12-10)
+
+Baut auf #13 auf und enthält per Merge auch #15 und #17, weil es deren Tabellen ändert.
+
+| Commit | Inhalt |
+| --- | --- |
+| `4424062` | Alle Farben als CSS-Variablen in `:root` (keine sichtbare Änderung) |
+| `6ec041f` | Kontraste nach WCAG AA: leiser Text 4,4 → 6,9, Feldränder 1,5 → 3,4, Fokusrahmen 2,2 → 5,0 (zu 1) |
+| `c3e21a9` | `role="alert"` für die vier Fehlermeldungen, denen es fehlte |
+| `adc3cd1` | Vier Schriftstufen statt sieben, gleiche Feldhöhen, gleich breite Ziffern in Tabellen, lange Titel brechen um |
+| `3c1b749` | Nur die Tabelle scrollt; Titel, Buch oder Mitglied bleibt links stehen |
+| `76a30cb` | Doku in frontend/README |
+
+Getestet im Browser bei 375 px und 1280 px, per Tastatur und mit sehr langem Titel.
+
 ### Phase 0 – API-Vertrag (`docs/api-vertrag`)
 
 `docs/API_VERTRAG.md`: Ressourcen, Endpunkte mit Statuscodes (✅ vorhanden / 🆕 mit Paket), Listenantwort `{ ergebnisse, gesamt, seite, pro_seite }`, Fehlerformat `{ fehler, felder }`, **4 offene Fragen an Sülo**. Wartet auf Sülos Review. `docs/DATENMODELL.md` (Sülos Teil von Phase 0) fehlt noch.
@@ -159,10 +175,9 @@ Getestet im Browser gegen das echte Backend mit 21 Büchern (Umlaute, Jahr 0, le
 | Aufgabe | Abhängig von | ca. Aufwand |
 | --- | --- | --- |
 | **F5 Ausleihen-UI:** ✅ fertig, Review durch Sülo offen (#15) | – | – |
-| **F6 Design/UX:** Tabelle responsive (läuft bei schmalem Fenster über), Barrierefreiheit | – | 2–4 h |
+| **F6 Design/UX:** ✅ Teil 1 (#13) und Teil 2 (`feature/frontend-design-2`) fertig, Review durch Sülo | – | – |
 | Checkbox „Verfügbar“ aus dem Formular entfernen – ab B2 wirkungslos (Backend ignoriert sie, getestet) | Merge von B2 | 15 min |
 | **Bücherliste aufs Backend umstellen:** ✅ fertig, Review durch Sülo offen (#17) | – | – |
-| `frontend/README.md`, Liste „Offen“: beim F2-Punkt den Zusatz „vorerst im Frontend …“ streichen | Merge von #15 und #17 (vorher gäbe es einen Konflikt) | 2 min |
 
 ## 7. Offene Aufgaben – Sülo (Backend)
 
