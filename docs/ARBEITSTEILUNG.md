@@ -80,7 +80,7 @@ Als Startpunkt dient der vorhandene Branch `feature/backend-flask-api`; neue Pak
 | Phase 0 API-Vertrag | Noah | ✅ gemergt (#2) | `docs/api-vertrag` |
 | Phase 0 Datenmodell | Sülo | ✅ gemergt mit B1 (#6) | `feature/backend-datenmodell` |
 | F1 API-Client | Noah | ✅ in `develop` gemergt (#1) | `feature/frontend-api-binding` |
-| F2 Listenansicht | Noah | ✅ gemergt (#4); Sortierung/Seiten vom Backend: 🟡 fertig und getestet, Review durch Sülo offen | `feature/frontend-buch-liste`, `feature/frontend-liste-backend` |
+| F2 Listenansicht | Noah | ✅ gemergt (#4); Sortierung/Seiten vom Backend: 🟡 fertig und getestet, Review durch Sülo offen (#17) | `feature/frontend-buch-liste`, `feature/frontend-liste-backend` |
 | F3 Detailansicht | Noah | ✅ gemergt (#5) | `feature/frontend-buch-detail` |
 | F4 Formulare | Noah | ✅ gemergt (#12) | `feature/frontend-buch-formulare` |
 | F5 Ausleihen-UI | Noah | 🟡 fertig und getestet, Review durch Sülo offen (#15) | `feature/frontend-ausleihen` |
