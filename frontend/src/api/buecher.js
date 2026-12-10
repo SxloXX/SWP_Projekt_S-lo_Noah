@@ -9,6 +9,7 @@
  * auf Daten zu und funktionieren deshalb in beiden Betriebsarten.
  */
 import { reactive } from 'vue'
+import { istOffen } from '../utils/ausleihe'
 import { ApiFehler, request } from './client'
 
 export const USE_MOCK = false
@@ -48,16 +49,26 @@ const state = reactive({
       id: 1,
       buch_id: 3,
       mitglied: 'Anna Schmidt',
+      mitglied_id: 1,
       ausgeliehen_am: '2026-10-12',
       rueckgabe_am: '2026-11-12',
+      zurueckgegeben_am: null,
+      verlaengerungen: 0,
     },
     {
       id: 2,
       buch_id: 1,
       mitglied: 'Jonas Weber',
+      mitglied_id: 2,
       ausgeliehen_am: '2026-11-01',
       rueckgabe_am: '2026-12-01',
+      zurueckgegeben_am: null,
+      verlaengerungen: 0,
     },
+  ],
+  mitglieder: [
+    { id: 1, name: 'Anna Schmidt', email: 'anna@example.org' },
+    { id: 2, name: 'Jonas Weber', email: 'jonas@example.org' },
   ],
   naechsteId: 4,
 })
@@ -167,7 +178,28 @@ export async function loescheBuch(id) {
   return request(`/buecher/${id}`, { method: 'DELETE' })
 }
 
-export async function ladeAusleihen() {
-  if (USE_MOCK) return state.ausleihen.map(kopie)
-  return request('/ausleihen')
+/**
+ * Ausleihen laden, optional gefiltert (API-Vertrag, Abschnitt 3):
+ * - buch_id: nur Ausleihen dieses Buchs
+ * - aktiv: true = nur offene, false = nur zurückgegebene, weggelassen = alle
+ */
+export async function ladeAusleihen({ buch_id, aktiv } = {}) {
+  if (USE_MOCK) {
+    return state.ausleihen
+      .filter((ausleihe) => buch_id === undefined || ausleihe.buch_id === Number(buch_id))
+      .filter((ausleihe) => aktiv === undefined || istOffen(ausleihe) === aktiv)
+      .map(kopie)
+  }
+
+  const abfrage = new URLSearchParams()
+  if (buch_id !== undefined) abfrage.set('buch_id', buch_id)
+  if (aktiv !== undefined) abfrage.set('aktiv', aktiv)
+  const query = abfrage.toString()
+  return request(`/ausleihen${query ? `?${query}` : ''}`)
+}
+
+/** Alle Mitglieder { id, name, email } – für die Auswahl beim Ausleihen. */
+export async function ladeMitglieder() {
+  if (USE_MOCK) return state.mitglieder.map(kopie)
+  return request('/mitglieder')
 }
