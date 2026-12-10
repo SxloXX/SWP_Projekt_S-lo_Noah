@@ -15,10 +15,12 @@ Danach: `http://localhost:5173`. Für echte Daten zusätzlich das Backend auf Po
 
 Die Grund-Styles stehen in `src/style.css`, Ergänzungen für Layout und Bedienung in `src/layout.css` (wird in `main.js` danach geladen).
 
-- **Schmale Bildschirme (unter 720 px):** Kopfzeile und Seitenränder werden kompakter, Seitenkopf und Detailfelder stehen untereinander. Breite Tabellen scrollen innerhalb ihrer Karte; die Seite selbst läuft nie seitlich über.
-- **Tastatur:** Jedes fokussierbare Element bekommt bei Tastatur-Bedienung einen gelben Rahmen (`:focus-visible`). Der erste Tab zeigt „Zum Inhalt springen“, das den Fokus direkt auf den Hauptinhalt setzt.
-- **Screenreader:** Navigation mit `aria-label`, Formularfelder mit verknüpften Beschriftungen und Fehlermeldungen (siehe F4).
-- Noch offen: Farben/Kontraste prüfen, Typografie und Abstände vereinheitlichen.
+- **Schmale Bildschirme (unter 720 px):** Kopfzeile und Seitenränder werden kompakter, Seitenkopf und Detailfelder stehen untereinander.
+- **Breite Tabellen** stehen in einem `<div class="tabellenrahmen">` und scrollen darin; die Seite selbst läuft nie seitlich über, Suche und Filter bleiben stehen. Unter 960 px bleibt die Spalte mit der Klasse `spalte-fest` (Titel, Buch oder Mitglied) links sichtbar.
+- **Farben, Schriftgrößen und Ecken** sind CSS-Variablen in `:root` (`style.css`). Neue Styles nehmen diese Variablen statt eigener Werte.
+- **Kontraste** nach WCAG AA: Text mindestens 4,5:1 auf Weiß und auf dem Seitenhintergrund, Ränder von Eingabefeldern und Fokusrahmen mindestens 3:1.
+- **Tastatur:** Jedes fokussierbare Element bekommt bei Tastatur-Bedienung einen bernsteinfarbenen Rahmen (`:focus-visible`, im dunklen Header heller). Der erste Tab zeigt „Zum Inhalt springen“, das den Fokus direkt auf den Hauptinhalt setzt.
+- **Screenreader:** Navigation mit `aria-label`, Formularfelder mit verknüpften Beschriftungen und Fehlermeldungen (siehe F4). Alle Fehlermeldungen haben `role="alert"`.
 
 ## Ansichten
 
@@ -91,10 +93,10 @@ Alle Views holen ihre Daten ausschließlich über die async-Funktionen in `src/a
 
 - [x] Mock-Store durch HTTP-Calls ersetzen (F1)
 - [x] Lade- und Fehlerzustände in den Views anzeigen (F1)
-- [x] Suche, Filter, Sortierung, Pagination in der Liste (F2) – vorerst im Frontend, bis Backend B4 die Listenantwort liefert
+- [x] Suche, Filter, Sortierung, Pagination in der Liste (F2) – läuft über die Listenantwort des Backends (B4)
 - [x] Formular-Validierung pro Feld (F4)
 - [x] Ausleihen anlegen, zurückgeben, verlängern (F5)
-- [ ] Responsive Layout und Barrierefreiheit (F6)
+- [x] Responsive Layout, Farben, Typografie und Barrierefreiheit (F6)
 
 ## Listenansicht: URL-Parameter
 
