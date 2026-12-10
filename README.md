@@ -1,94 +1,129 @@
 # SWP_Projekt_S-lo_Noah
 
-Bücherei-Portal: ein kleiner Web-Stack mit **Flask** als Datenlieferant und **Vue 3** als Oberfläche.
+Bücherei-Portal: eine Web-App, mit der eine Bücherei ihren Bestand und ihre Ausleihen verwaltet. Das Backend ist mit **Flask** gebaut, die Oberfläche mit **Vue 3**.
 
-> **Aktueller Stand:** Projektgerüst (Scaffold). Die echte Datenbindung an eine Datenbank folgt in einem späteren Schritt. Bis dahin liefert das Backend Mock-Daten; das Frontend holt sie über die Flask-API (`USE_MOCK = false`) und kann zum Arbeiten ohne Backend auf einen lokalen Mock-Store umschalten.
+**Funktionen**
+
+- Bücher anlegen, ändern und löschen, mit Prüfung der Eingaben
+- Bücherliste mit Suche, Genre-Filter, Sortierung und Seiten
+- Bücher an Mitglieder ausleihen, verlängern und zurückgeben
+- Übersicht aller Ausleihen mit Status (aktiv, überfällig, zurückgegeben)
+- Bedienbar am Handy, per Tastatur und mit Screenreader
 
 ## Stack
 
-| Ebene | Technik | Zweck |
-| --- | --- | --- |
-| Backend | Flask + Flask-CORS | REST-API für Bücher und Ausleihen |
-| Frontend | Vue 3 + Vite + Vue Router | Listenansicht, Detailansicht, Anlegen/Ändern/Löschen |
-| Daten | In-Memory-Mock (später ORM) | Datenbindung kommt später hinzu |
+| Ebene | Technik |
+| --- | --- |
+| Frontend | Vue 3, Vue Router, Vite |
+| Backend | Flask, Flask-CORS |
+| Datenbank | SQLite mit SQLAlchemy, Migrationen mit Alembic |
+| Tests | pytest (Backend), Vitest (Frontend) |
+
+## Lokal starten
+
+Voraussetzungen: [Python 3](https://www.python.org) (getestet mit 3.14) und [Node.js](https://nodejs.org) (getestet mit 24). Backend und Frontend laufen gleichzeitig, also in **zwei Terminals**.
+
+### 1. Backend
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe seed.py
+.\.venv\Scripts\python.exe app.py
+```
+
+`alembic upgrade head` legt die Datenbank an, `seed.py` füllt sie mit Beispieldaten. Beim nächsten Mal reicht die letzte Zeile im Ordner `backend`. Die API läuft dann auf `http://localhost:5000`.
+
+### 2. Frontend
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Die App läuft auf **http://localhost:5173**. Vite leitet alle Anfragen an `/api` an das Backend weiter.
+
+### Wenn etwas nicht klappt
+
+| Problem | Lösung |
+| --- | --- |
+| `python` wird unter Windows nicht gefunden | `py -m venv .venv` verwenden, der Rest bleibt gleich |
+| macOS oder Linux | `python3 -m venv .venv`, danach `.venv/bin/python` statt `.\.venv\Scripts\python.exe` |
+| „Läuft das Backend?“ in der App | Das Backend im zweiten Terminal starten |
+| `no such table` im Backend | `alembic upgrade head` und danach `seed.py` ausführen |
+| Mit den Beispieldaten neu anfangen | Backend beenden, `backend/instance/buecherei.sqlite3` löschen, dann `alembic upgrade head` und `seed.py`. Alle eigenen Daten gehen dabei verloren. |
+
+## Tests
+
+Im Ordner `backend`:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest
+```
+
+Im Ordner `frontend` (Node ab 22.22.2 oder ab 24.15):
+
+```powershell
+npm test
+npm run build
+```
 
 ## Projektstruktur
 
 ```text
 backend/
-  app.py                  Flask-App (Factory + CORS)
-  requirements.txt
-  api/
-    routes.py             REST-Endpunkte (CRUD für Bücher, Liste für Ausleihen)
-    data.py               Mock-Daten – werden später durch die DB ersetzt
-  models/                 Platzhalter für die späteren Datenmodelle
+  app.py              Flask-App, Einstiegspunkt
+  api/                REST-Endpunkte und Prüfung der Eingaben
+  models/             Datenmodelle (Buch, Autor, Mitglied, Ausleihe)
+  migrations/         Alembic-Migrationen
+  datenbank.py        Verbindung zu SQLite
+  seed.py             Beispieldaten laden
+  tests/              pytest
 frontend/
-  index.html
-  package.json
-  vite.config.js          Dev-Server + Proxy /api -> localhost:5000
-  src/
-    main.js
-    App.vue               Navigation und Layout
-    router/index.js       Routen für Liste, Detail, Formular, Ausleihen
-    api/client.js         fetch-Wrapper für /api mit Fehlermeldungen
-    api/buecher.js        Datenservice (async) mit Umschalter USE_MOCK
-    components/           Wiederverwendbare UI-Bausteine
-    views/                Seiten des Portals
-.github/
-  PULL_REQUEST_TEMPLATE.md
-CONTRIBUTING.md
+  src/views/          Seiten: Liste, Detail, Formular, Ausleihen
+  src/components/     Wiederverwendbare Bausteine
+  src/api/            Zugriff auf die API
+  src/utils/          Fristen, Status und Formularprüfung
+  src/router/         Routen
+  tests/              Vitest
+docs/                 API-Vertrag, Datenmodell, Arbeitsteilung, Handoff
 ```
 
-## API (Stand: Mock)
+## API
 
 | Methode | Pfad | Funktion |
 | --- | --- | --- |
-| `GET` | `/api/buecher` | Alle Bücher (Listenansicht) |
-| `GET` | `/api/buecher/<id>` | Ein Buch (Detailansicht) |
+| `GET` | `/api/buecher` | Bücher suchen, filtern, sortieren und seitenweise abrufen |
+| `GET` | `/api/buecher/<id>` | Ein Buch |
 | `POST` | `/api/buecher` | Buch anlegen |
 | `PUT` | `/api/buecher/<id>` | Buch ändern |
 | `DELETE` | `/api/buecher/<id>` | Buch löschen |
-| `GET` | `/api/ausleihen` | Ausleihen (Listenansicht) |
+| `GET` | `/api/ausleihen` | Ausleihen, filterbar nach Buch und Status |
+| `POST` | `/api/ausleihen` | Buch ausleihen |
+| `PUT` | `/api/ausleihen/<id>/rueckgabe` | Buch zurückgeben |
+| `PUT` | `/api/ausleihen/<id>/verlaengerung` | Ausleihe verlängern |
+| `GET` | `/api/autoren` | Alle Autor:innen |
+| `GET` | `/api/mitglieder` | Alle Mitglieder |
 
-## Lokal starten
+Parameter, Datenformate und Fehlercodes stehen im [API-Vertrag](docs/API_VERTRAG.md).
 
-### Backend
+## Dokumentation
 
-```bash
-cd backend
-python -m venv .venv
-.venv\Scripts\activate      # Windows
-pip install -r requirements.txt
-python app.py               # http://localhost:5000
-```
+- [backend/README.md](backend/README.md): API im Detail, Prüfregeln, Datenbank
+- [frontend/README.md](frontend/README.md): Ansichten, Design, Barrierefreiheit, Tests
+- [docs/API_VERTRAG.md](docs/API_VERTRAG.md): Vereinbarung zwischen Frontend und Backend
+- [docs/DATENMODELL.md](docs/DATENMODELL.md): Tabellen und Beziehungen
+- [docs/ARBEITSTEILUNG.md](docs/ARBEITSTEILUNG.md): Aufgaben und Fortschritt (Noah: Frontend, Sülo: Backend)
+- [docs/HANDOFF.md](docs/HANDOFF.md): ausführlicher Stand mit Branches und Entscheidungen
 
-### Frontend
+## Mitarbeit
 
-```bash
-cd frontend
-npm install
-npm run dev                 # http://localhost:5173
-```
+`main` enthält Releases, `develop` den gemeinsamen Stand. Neue Arbeit beginnt auf einem eigenen Branch (`feature/…`, `fix/…`, `docs/…`) und kommt per Pull Request mit Review nach `develop`. Regeln und Checkliste stehen in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Der Vite-Proxy leitet `/api`-Requests an `http://localhost:5000` weiter. Das Frontend braucht daher das laufende Backend; ohne Backend `USE_MOCK = true` in `frontend/src/api/buecher.js` setzen.
+## Offen
 
-> Hinweis Windows: Ist `python` nicht verfügbar, stattdessen `py` verwenden (`py -m venv .venv`, `py app.py`).
-
-## Branchmodell
-
-- `main` – stabiler Stand, nur Releases per Merge aus `develop`
-- `develop` – Integrationsbranch für beide Devs
-- `feature/*` – kurze Feature-Branches, von `develop` abgezweigt, per PR zurück nach `develop`
-- `fix/*` – Bugfixes
-- `docs/*` – reine Dokumentationsänderungen
-
-Details stehen in [CONTRIBUTING.md](CONTRIBUTING.md). Die konkrete Aufteilung auf die beiden Developer (Noah = Frontend/Design, Sülo = Backend/Daten) steht in [docs/ARBEITSTEILUNG.md](docs/ARBEITSTEILUNG.md). Für einen vollständigen Standesüberblick bei einem Agentenwechsel: [docs/HANDOFF.md](docs/HANDOFF.md).
-
-## Offene Punkte
-
-- [ ] Datenbankanbindung / echtes Data Binding (Backend + Frontend)
-- [x] Ausleihen: ausleihen, zurückgeben, verlängern (Backend B3, Frontend F5)
-- [ ] Validierung und saubere Fehlerresponses
-- [x] Suche und Filter in der Listenansicht (Frontend, F2) und Backend (B4)
-- [ ] Tests (Backend und Frontend)
-- [ ] Authentifizierung für Mitarbeiter:innen
+- [ ] Anmeldung für Mitarbeiter:innen (optional). Bis dahin ist die API ungeschützt und nur für den lokalen Betrieb gedacht.
