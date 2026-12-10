@@ -1,14 +1,12 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import AktionsMeldung from '../components/AktionsMeldung.vue'
+import AusleihFormular from '../components/AusleihFormular.vue'
+import AusleihenTabelle from '../components/AusleihenTabelle.vue'
 import StatusBadge from '../components/StatusBadge.vue'
 import { ladeAusleihen, ladeBuch, loescheBuch } from '../api/buecher'
 import { istNichtGefunden } from '../api/client'
-import {
-  AUSLEIH_STATUS_TEXT,
-  ausleihStatus,
-  formatiereDatum,
-} from '../utils/ausleihe'
 
 const props = defineProps({
   id: {
@@ -27,6 +25,10 @@ const fehler = ref('')
 const ausleihenFehler = ref('')
 const aktionsFehler = ref('')
 const loescht = ref(false)
+// Ergebnis der letzten Ausleih-Aktion: { art: 'erfolg' | 'fehler', text }.
+const meldung = ref(null)
+// true beim Neuladen nach einer Aktion; das Buch bleibt dabei sichtbar.
+const aktualisiert = ref(false)
 
 // Bearbeiten und Löschen nur, wenn das angezeigte Buch zur aktuellen
 // Route gehört – nie für ein Buch aus einer veralteten Antwort.
@@ -38,32 +40,37 @@ const buchPasstZurRoute = computed(
 // übernommen – eine verspätete Antwort für eine vorige ID wird verworfen.
 let letzteAnfrage = 0
 
-async function ladenBuch() {
+async function ladenBuch({ still = false } = {}) {
   const anfrage = ++letzteAnfrage
   const buchId = Number(props.id)
 
-  laden.value = true
-  nichtGefunden.value = false
-  fehler.value = ''
   aktionsFehler.value = ''
-  buch.value = null
-  ausleihen.value = []
-
-  ausleihenFehler.value = ''
+  aktualisiert.value = still
+  if (!still) {
+    laden.value = true
+    nichtGefunden.value = false
+    fehler.value = ''
+    ausleihenFehler.value = ''
+    meldung.value = null
+    buch.value = null
+    ausleihen.value = []
+  }
 
   // Beide Requests laufen parallel. Promise.allSettled wartet auf beide und
   // wirft nie – so entsteht auch dann keine unbehandelte Ablehnung, wenn die
   // Ausleihen schneller fehlschlagen, als das Buch ankommt.
   const [buchErgebnis, ausleihenErgebnis] = await Promise.allSettled([
     ladeBuch(buchId),
-    ladeAusleihen(),
+    ladeAusleihen({ buch_id: buchId }),
   ])
   if (anfrage !== letzteAnfrage) return
   laden.value = false
+  aktualisiert.value = false
 
   // „Nicht gefunden“ gilt nur für einen 404 beim Buch selbst.
   if (buchErgebnis.status === 'rejected') {
     const fehlerBuch = buchErgebnis.reason
+    buch.value = null
     if (istNichtGefunden(fehlerBuch)) nichtGefunden.value = true
     else fehler.value = fehlerBuch?.message || 'Buch konnte nicht geladen werden.'
     return
@@ -77,12 +84,21 @@ async function ladenBuch() {
       ausleihenErgebnis.reason?.message || 'Ausleihen konnten nicht geladen werden.'
     return
   }
-  // Historie mit derselben, beim Start erfassten ID filtern.
-  // Neueste Ausleihe zuerst, jede mit berechnetem Status.
-  ausleihen.value = ausleihenErgebnis.value
-    .filter((ausleihe) => ausleihe.buch_id === buchId)
-    .sort((a, b) => b.ausgeliehen_am.localeCompare(a.ausgeliehen_am))
-    .map((ausleihe) => ({ ...ausleihe, status: ausleihStatus(ausleihe) }))
+  ausleihenFehler.value = ''
+  // Neueste Ausleihe zuerst; am selben Tag entscheidet die höhere ID.
+  ausleihen.value = ausleihenErgebnis.value.sort(
+    (a, b) => b.ausgeliehen_am.localeCompare(a.ausgeliehen_am) || b.id - a.id,
+  )
+}
+
+// Nach jeder Ausleih-Aktion neu laden, auch nach einem Fehler: Bei 404/409
+// war die Anzeige veraltet. Die Meldung kommt erst danach, damit der Fokus
+// auf ihr landet, wenn Tabelle und Formular schon aktuell sind.
+async function nachAusleihAktion(ergebnis) {
+  const buchId = props.id
+  meldung.value = null
+  await ladenBuch({ still: true })
+  if (props.id === buchId) meldung.value = ergebnis
 }
 
 async function loeschen() {
@@ -101,7 +117,7 @@ async function loeschen() {
   }
 }
 
-watch(() => props.id, ladenBuch, { immediate: true })
+watch(() => props.id, () => ladenBuch(), { immediate: true })
 </script>
 
 <template>
@@ -134,7 +150,9 @@ watch(() => props.id, ladenBuch, { immediate: true })
       </div>
     </header>
 
-    <p v-if="aktionsFehler" class="fehler fehler--abstand">{{ aktionsFehler }}</p>
+    <p v-if="aktionsFehler" class="fehler fehler--abstand" role="alert">
+      {{ aktionsFehler }}
+    </p>
 
     <div class="karte">
       <dl class="detailfelder">
@@ -152,33 +170,28 @@ watch(() => props.id, ladenBuch, { immediate: true })
       </dl>
     </div>
 
+    <AktionsMeldung :meldung="meldung" />
+
+    <div v-if="buchPasstZurRoute && buch.verfuegbar" class="karte">
+      <h2>Buch ausleihen</h2>
+      <AusleihFormular
+        :buch-id="buch.id"
+        :gesperrt="aktualisiert"
+        @erledigt="nachAusleihAktion"
+      />
+    </div>
+
     <div class="karte">
       <h2>Ausleihen</h2>
       <p v-if="ausleihenFehler" class="fehler" role="alert">
         Ausleihen konnten nicht geladen werden: {{ ausleihenFehler }}
       </p>
-      <table v-else-if="ausleihen.length">
-        <thead>
-          <tr>
-            <th>Mitglied</th>
-            <th>Ausgeliehen am</th>
-            <th>Rückgabe bis</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="ausleihe in ausleihen" :key="ausleihe.id">
-            <td>{{ ausleihe.mitglied }}</td>
-            <td>{{ formatiereDatum(ausleihe.ausgeliehen_am) }}</td>
-            <td>{{ formatiereDatum(ausleihe.rueckgabe_am) }}</td>
-            <td>
-              <span class="status" :class="`status--${ausleihe.status}`">
-                {{ AUSLEIH_STATUS_TEXT[ausleihe.status] }}
-              </span>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <AusleihenTabelle
+        v-else-if="ausleihen.length"
+        :ausleihen="ausleihen"
+        :gesperrt="aktualisiert"
+        @erledigt="nachAusleihAktion"
+      />
       <p v-else class="leer">Dieses Buch wurde noch nicht ausgeliehen.</p>
     </div>
   </section>
@@ -191,9 +204,9 @@ watch(() => props.id, ladenBuch, { immediate: true })
 
   <section v-else class="karte">
     <h1>Buch konnte nicht geladen werden</h1>
-    <p class="fehler">{{ fehler }}</p>
+    <p class="fehler" role="alert">{{ fehler }}</p>
     <div class="formular-aktionen formular-aktionen--abstand">
-      <button type="button" class="button" @click="ladenBuch">
+      <button type="button" class="button" @click="ladenBuch()">
         Erneut versuchen
       </button>
       <RouterLink to="/buecher" class="button">Zurück zur Bücherliste</RouterLink>

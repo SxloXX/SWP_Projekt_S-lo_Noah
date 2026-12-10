@@ -1,7 +1,46 @@
 :root {
+  /* Farben. Neue Stellen nehmen diese Variablen statt eigener Werte.
+     Kontraste nach WCAG AA: Text mindestens 4,5:1 auf Weiß und auf
+     --farbe-seite, Ränder von Eingabefeldern und der Fokus mindestens 3:1. */
+  --farbe-text: #1f2937;
+  --farbe-text-leise: #4b5563;
+  --farbe-link: #1d4ed8;
+  --farbe-marke: #1e3a5f;
+  --farbe-auf-marke: #fff;
+  --farbe-seite: #f3f4f6;
+  --farbe-flaeche: #fff;
+  --farbe-linie: #e5e7eb;
+  --farbe-rand: #858d99;
+  --farbe-fokus: #b45309;
+  --farbe-fokus-auf-marke: #f59e0b;
+  --farbe-gefahr: #b91c1c;
+  --farbe-gefahr-rand: #dc6b6b;
+  --farbe-gefahr-flaeche: #fef2f2;
+
+  /* Status und Meldungen: dunkle Schrift auf heller Fläche. */
+  --gruen-hell: #dcfce7;
+  --gruen-dunkel: #166534;
+  --rot-hell: #fee2e2;
+  --rot-dunkel: #991b1b;
+  --blau-hell: #dbeafe;
+  --blau-dunkel: #1e40af;
+  --gelb-hell: #fef3c7;
+  --gelb-dunkel: #92400e;
+
+  /* Schriftgrößen. Fließtext ist 1rem, alles andere eine dieser Stufen. */
+  --schrift-titel: 1.75rem;
+  --schrift-ueberschrift: 1.25rem;
+  --schrift-klein: 0.875rem;
+  --schrift-mini: 0.8125rem;
+
+  /* Innenabstand aller Eingabefelder, Ecken von Feldern, Knöpfen, Karten. */
+  --feld-innen: 0.5rem 0.7rem;
+  --radius: 6px;
+  --radius-karte: 10px;
+
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  color: #1f2937;
-  background: #f3f4f6;
+  color: var(--farbe-text);
+  background: var(--farbe-seite);
   line-height: 1.5;
 }
 
@@ -20,8 +59,8 @@ body {
 }
 
 .app-header {
-  background: #1e3a5f;
-  color: #fff;
+  background: var(--farbe-marke);
+  color: var(--farbe-auf-marke);
   padding: 1rem 2rem;
   display: flex;
   align-items: center;
@@ -30,8 +69,8 @@ body {
 }
 
 .logo {
-  color: #fff;
-  font-size: 1.25rem;
+  color: var(--farbe-auf-marke);
+  font-size: var(--schrift-ueberschrift);
   font-weight: 700;
   text-decoration: none;
 }
@@ -42,12 +81,12 @@ body {
 }
 
 .app-nav a {
-  color: #dbeafe;
+  color: var(--blau-hell);
   text-decoration: none;
 }
 
 .app-nav a.router-link-active {
-  color: #fff;
+  color: var(--farbe-auf-marke);
   font-weight: 700;
   text-decoration: underline;
 }
@@ -63,18 +102,21 @@ body {
 .app-footer {
   padding: 1rem 2rem;
   text-align: center;
-  color: #6b7280;
-  font-size: 0.875rem;
+  color: var(--farbe-text-leise);
+  font-size: var(--schrift-klein);
 }
 
 h1 {
   margin: 0 0 0.5rem;
-  font-size: 1.75rem;
+  font-size: var(--schrift-titel);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 h2 {
-  margin-top: 0;
-  font-size: 1.25rem;
+  margin: 0 0 0.75rem;
+  font-size: var(--schrift-ueberschrift);
+  line-height: 1.3;
 }
 
 .seitenkopf {
@@ -87,19 +129,19 @@ h2 {
 
 .seitenkopf p {
   margin: 0;
-  color: #6b7280;
+  color: var(--farbe-text-leise);
 }
 
 .zurueck {
   display: inline-block;
   margin-bottom: 0.75rem;
-  color: #1e3a5f;
+  color: var(--farbe-marke);
 }
 
 .karte {
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
+  background: var(--farbe-flaeche);
+  border: 1px solid var(--farbe-linie);
+  border-radius: var(--radius-karte);
   padding: 1.25rem;
   margin-bottom: 1.25rem;
   box-shadow: 0 1px 3px rgb(0 0 0 / 6%);
@@ -108,25 +150,27 @@ h2 {
 table {
   width: 100%;
   border-collapse: collapse;
+  /* Gleich breite Ziffern, damit Daten und Jahre untereinander stehen. */
+  font-variant-numeric: tabular-nums;
 }
 
 th,
 td {
   text-align: left;
   padding: 0.6rem 0.5rem;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--farbe-linie);
   vertical-align: middle;
 }
 
 th {
-  font-size: 0.8rem;
+  font-size: var(--schrift-mini);
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #6b7280;
+  color: var(--farbe-text-leise);
 }
 
 a {
-  color: #1d4ed8;
+  color: var(--farbe-link);
 }
 
 .aktionen {
@@ -138,26 +182,26 @@ a {
 
 .button {
   display: inline-block;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  background: #fff;
-  color: #1f2937;
+  border: 1px solid var(--farbe-rand);
+  border-radius: var(--radius);
+  background: var(--farbe-flaeche);
+  color: var(--farbe-text);
   padding: 0.45rem 0.8rem;
   font: inherit;
-  font-size: 0.875rem;
+  font-size: var(--schrift-klein);
   text-decoration: none;
   cursor: pointer;
 }
 
 .button--primary {
-  background: #1e3a5f;
-  border-color: #1e3a5f;
-  color: #fff;
+  background: var(--farbe-marke);
+  border-color: var(--farbe-marke);
+  color: var(--farbe-auf-marke);
 }
 
 .button--gefahr {
-  color: #b91c1c;
-  border-color: #fca5a5;
+  color: var(--farbe-gefahr);
+  border-color: var(--farbe-gefahr-rand);
 }
 
 .button:disabled {
@@ -169,33 +213,39 @@ a {
   display: inline-block;
   padding: 0.15rem 0.55rem;
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: var(--schrift-mini);
   font-weight: 600;
 }
 
 .status--ja {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--gruen-hell);
+  color: var(--gruen-dunkel);
 }
 
 .status--nein {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--rot-hell);
+  color: var(--rot-dunkel);
 }
 
 .status--aktiv {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--blau-hell);
+  color: var(--blau-dunkel);
 }
 
 .status--ueberfaellig {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--gelb-hell);
+  color: var(--gelb-dunkel);
 }
 
 .status--zurueckgegeben {
-  background: #f3f4f6;
-  color: #4b5563;
+  background: var(--farbe-seite);
+  color: var(--farbe-text-leise);
+}
+
+.status-datum {
+  margin-left: 0.4rem;
+  color: var(--farbe-text-leise);
+  white-space: nowrap;
 }
 
 .detailfelder {
@@ -207,30 +257,15 @@ a {
 
 .detailfelder dt {
   font-weight: 600;
-  color: #6b7280;
+  color: var(--farbe-text-leise);
 }
 
 .detailfelder dd {
   margin: 0;
 }
 
-.liste {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.liste li {
-  padding: 0.6rem 0;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.liste li:last-child {
-  border-bottom: none;
-}
-
 .leer {
-  color: #6b7280;
+  color: var(--farbe-text-leise);
 }
 
 .formular {
@@ -243,14 +278,15 @@ a {
   display: grid;
   gap: 0.3rem;
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: var(--schrift-klein);
 }
 
 .formular input[type="text"],
-.formular input[type="number"] {
-  padding: 0.55rem 0.7rem;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
+.formular input[type="number"],
+.formular select {
+  padding: var(--feld-innen);
+  border: 1px solid var(--farbe-rand);
+  border-radius: var(--radius);
   font: inherit;
 }
 
@@ -268,24 +304,29 @@ a {
 .formular .feld label {
   display: block;
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: var(--schrift-klein);
 }
 
-.formular input[aria-invalid="true"] {
-  border-color: #b91c1c;
-  outline-color: #b91c1c;
-  background: #fef2f2;
+.formular select {
+  background: var(--farbe-flaeche);
+}
+
+.formular input[aria-invalid="true"],
+.formular select[aria-invalid="true"] {
+  border-color: var(--farbe-gefahr);
+  outline-color: var(--farbe-gefahr);
+  background: var(--farbe-gefahr-flaeche);
 }
 
 .feld-hinweis {
-  color: #6b7280;
-  font-size: 0.8rem;
+  color: var(--farbe-text-leise);
+  font-size: var(--schrift-mini);
 }
 
 .feld-fehler {
   margin: 0;
-  color: #b91c1c;
-  font-size: 0.85rem;
+  color: var(--farbe-gefahr);
+  font-size: var(--schrift-klein);
 }
 
 .formular-aktionen {
@@ -304,9 +345,21 @@ a {
 .fehler {
   margin: 0;
   padding: 0.6rem 0.8rem;
-  border-radius: 6px;
-  background: #fee2e2;
-  color: #991b1b;
+  border-radius: var(--radius);
+  background: var(--rot-hell);
+  color: var(--rot-dunkel);
+}
+
+.erfolg {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius);
+  background: var(--gruen-hell);
+  color: var(--gruen-dunkel);
+}
+
+.aktionsmeldung.aktionsmeldung {
+  margin-bottom: 1rem;
 }
 
 .werkzeugleiste {
@@ -324,10 +377,10 @@ a {
 .werkzeugleiste input,
 .werkzeugleiste select {
   width: 100%;
-  padding: 0.5rem 0.7rem;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  background: #fff;
+  padding: var(--feld-innen);
+  border: 1px solid var(--farbe-rand);
+  border-radius: var(--radius);
+  background: var(--farbe-flaeche);
   font: inherit;
 }
 
@@ -362,7 +415,7 @@ a {
 }
 
 .sortierknopf--aktiv {
-  color: #1e3a5f;
+  color: var(--farbe-marke);
 }
 
 .sortierknopf--aktiv span {
@@ -376,7 +429,7 @@ a {
   justify-content: space-between;
   gap: 0.75rem;
   margin-top: 1rem;
-  font-size: 0.9rem;
+  font-size: var(--schrift-klein);
 }
 
 .seitennavigation__knoepfe {
