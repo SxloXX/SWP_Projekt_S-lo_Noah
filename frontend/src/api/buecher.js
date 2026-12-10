@@ -128,10 +128,32 @@ function filtereBuecher(buecher, params) {
     .filter((buch) => !params.genre || buch.genre === params.genre)
 }
 
+// Nur für den Mock-Modus: Sortierschlüssel wie im Backend (API-Vertrag 4.5).
+// Texte werden nach Zeichenwert verglichen, Umlaute stehen also hinter z.
+function sortierwert(buch, feld) {
+  const wert = buch[feld]
+  if (wert === null || wert === undefined || wert === '') return null
+  return typeof wert === 'string' ? vereinheitlichen(wert) : wert
+}
+
+function sortiereBuecher(buecher, feld, richtung) {
+  const faktor = richtung === 'ab' ? -1 : 1
+  return [...buecher].sort((a, b) => {
+    const x = sortierwert(a, feld)
+    const y = sortierwert(b, feld)
+    // Leere Werte stehen in beiden Richtungen am Ende, bei Gleichstand
+    // entscheidet die ID aufsteigend.
+    if (x === null || y === null) return (x === null) - (y === null) || a.id - b.id
+    if (x === y) return a.id - b.id
+    return x < y ? -faktor : faktor
+  })
+}
+
 // ---------------------------------------------------------------------------
 // Schnittstelle für die Views: async, mit Mock-Fallback
 // ---------------------------------------------------------------------------
 
+/** Alle Bücher als Array, optional nach suchbegriff/genre gefiltert. */
 export async function ladeBuecher(params = {}) {
   if (USE_MOCK) {
     return filtereBuecher(state.buecher, params).map(buchAntwort)
@@ -145,6 +167,41 @@ export async function ladeBuecher(params = {}) {
   // Sein Ergebnis wird unverändert übernommen – ein zweiter Filter hier
   // würde Treffer wie „STRASSE“ → „Straße“ wieder entfernen.
   return request(`/buecher${query ? `?${query}` : ''}`)
+}
+
+/**
+ * Eine Seite der Bücherliste. Filtern, Sortieren und Seiten übernimmt das
+ * Backend (API-Vertrag, Abschnitt 4).
+ * Ergebnis: { ergebnisse, gesamt, seite, pro_seite }, `gesamt` zählt alle
+ * Treffer. Liegt die Seite hinter der letzten, ist `ergebnisse` leer.
+ */
+export async function ladeBuecherSeite({
+  suchbegriff = '',
+  genre = '',
+  sortierung = 'id',
+  richtung = 'auf',
+  seite = 1,
+  pro_seite = 10,
+} = {}) {
+  if (USE_MOCK) {
+    const treffer = sortiereBuecher(
+      filtereBuecher(state.buecher, { suchbegriff, genre }),
+      sortierung,
+      richtung,
+    )
+    const start = (seite - 1) * pro_seite
+    return {
+      ergebnisse: treffer.slice(start, start + pro_seite).map(kopie),
+      gesamt: treffer.length,
+      seite,
+      pro_seite,
+    }
+  }
+
+  const abfrage = new URLSearchParams({ sortierung, richtung, seite, pro_seite })
+  if (suchbegriff) abfrage.set('suchbegriff', suchbegriff)
+  if (genre) abfrage.set('genre', genre)
+  return request(`/buecher?${abfrage}`)
 }
 
 /** Alle vorkommenden Genres, alphabetisch – für den Genre-Filter. */
