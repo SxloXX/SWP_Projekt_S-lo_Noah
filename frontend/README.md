@@ -31,7 +31,8 @@ Alle Views holen ihre Daten ausschließlich über die async-Funktionen in `src/a
 
 | Funktion | Request |
 | --- | --- |
-| `ladeBuecher(params)` | `GET /api/buecher` |
+| `ladeBuecher(params)` | `GET /api/buecher` (alle Treffer als Array) |
+| `ladeBuecherSeite(params)` | `GET /api/buecher?sortierung=&richtung=&seite=&pro_seite=` (eine Seite mit `gesamt`) |
 | `ladeBuch(id)` | `GET /api/buecher/<id>` |
 | `legeBuchAn(daten)` | `POST /api/buecher` |
 | `aendereBuch(id, daten)` | `PUT /api/buecher/<id>` |
@@ -80,4 +81,9 @@ Der Zustand der Liste steht in der URL, damit Links und der Zurück-Button funkt
 | `richtung` | `ab` für absteigend | aufsteigend |
 | `seite` | Seitennummer ab 1, 10 Bücher pro Seite | `1` |
 
-Die Namen entsprechen `docs/API_VERTRAG.md`, Abschnitt 4. `suchbegriff` und `genre` filtert seit B4 das Backend (casefold, z. B. „STRASSE“ findet „Straße“); im API-Modus übernimmt `src/api/buecher.js` dessen Ergebnis unverändert, nur der Mock-Modus filtert selbst. Sortierung und Seiten laufen noch im Frontend – Umstellung auf die Listenantwort folgt.
+Die Namen entsprechen `docs/API_VERTRAG.md`, Abschnitt 4. Filtern, Sortieren und Seiten übernimmt das Backend (B4):
+
+- **Reihenfolge** laut Vertrag 4.5: ohne Groß-/Kleinschreibung, Umlaute stehen hinter z („Ärger“ nach „Zebra“), „Band 10“ steht vor „Band 2“. Leere Werte stehen immer am Ende. Das ist so gewollt.
+- **Ungültige Werte** in der URL fallen auf den Standard zurück. Eine Seite hinter der letzten springt auf die letzte Seite, auch wenn deren letztes Buch gelöscht wurde.
+- **Beim Blättern und Sortieren** bleibt die Tabelle bis zur neuen Antwort stehen (`aria-busy`), damit der Fokus auf dem geklickten Knopf bleibt.
+- **Mock-Modus:** liefert dasselbe Format und dieselbe Reihenfolge wie das Backend.
