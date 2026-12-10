@@ -253,7 +253,8 @@ a {
 }
 
 .formular input[type="text"],
-.formular input[type="number"] {
+.formular input[type="number"],
+.formular select {
   padding: 0.55rem 0.7rem;
   border: 1px solid #d1d5db;
   border-radius: 6px;
@@ -277,7 +278,12 @@ a {
   font-size: 0.9rem;
 }
 
-.formular input[aria-invalid="true"] {
+.formular select {
+  background: #fff;
+}
+
+.formular input[aria-invalid="true"],
+.formular select[aria-invalid="true"] {
   border-color: #b91c1c;
   outline-color: #b91c1c;
   background: #fef2f2;

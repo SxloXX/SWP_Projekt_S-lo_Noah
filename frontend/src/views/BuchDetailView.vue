@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AktionsMeldung from '../components/AktionsMeldung.vue'
+import AusleihFormular from '../components/AusleihFormular.vue'
 import AusleihenTabelle from '../components/AusleihenTabelle.vue'
 import StatusBadge from '../components/StatusBadge.vue'
 import { ladeAusleihen, ladeBuch, loescheBuch } from '../api/buecher'
@@ -167,9 +168,19 @@ watch(() => props.id, () => ladenBuch(), { immediate: true })
       </dl>
     </div>
 
+    <AktionsMeldung :meldung="meldung" />
+
+    <div v-if="buchPasstZurRoute && buch.verfuegbar" class="karte">
+      <h2>Buch ausleihen</h2>
+      <AusleihFormular
+        :buch-id="buch.id"
+        :gesperrt="aktualisiert"
+        @erledigt="nachAusleihAktion"
+      />
+    </div>
+
     <div class="karte">
       <h2>Ausleihen</h2>
-      <AktionsMeldung :meldung="meldung" />
       <p v-if="ausleihenFehler" class="fehler" role="alert">
         Ausleihen konnten nicht geladen werden: {{ ausleihenFehler }}
       </p>
