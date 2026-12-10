@@ -196,7 +196,7 @@ watch(() => props.id, formularVorbereiten, { immediate: true })
     </div>
 
     <div v-else-if="ladeFehler" class="karte">
-      <p class="fehler">{{ ladeFehler }}</p>
+      <p class="fehler" role="alert">{{ ladeFehler }}</p>
       <div class="formular-aktionen formular-aktionen--abstand">
         <button type="button" class="button" @click="formularVorbereiten">
           Erneut versuchen
