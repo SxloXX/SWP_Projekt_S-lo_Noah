@@ -250,62 +250,65 @@ onBeforeUnmount(() => {
 
       <!-- Beim Blättern und Sortieren bleibt die Tabelle bis zur neuen Antwort
            stehen, damit der Fokus auf dem geklickten Knopf bleibt. -->
-      <table v-if="liste?.ergebnisse.length" :aria-busy="laden || undefined">
-        <thead>
-          <tr>
-            <th
-              v-for="spalte in SPALTEN"
-              :key="spalte.feld"
-              :aria-sort="ariaSort(spalte.feld)"
-            >
-              <button
-                type="button"
-                class="sortierknopf"
-                :class="{ 'sortierknopf--aktiv': sortierung === spalte.feld }"
-                @click="sortiereNach(spalte.feld)"
+      <div v-if="liste?.ergebnisse.length" class="tabellenrahmen">
+        <table :aria-busy="laden || undefined">
+          <thead>
+            <tr>
+              <th
+                v-for="spalte in SPALTEN"
+                :key="spalte.feld"
+                :class="{ 'spalte-fest': spalte.feld === 'titel' }"
+                :aria-sort="ariaSort(spalte.feld)"
               >
-                {{ spalte.titel }}
-                <span aria-hidden="true">
-                  {{
-                    sortierung === spalte.feld
-                      ? richtung === 'ab'
-                        ? '↓'
-                        : '↑'
-                      : '↕'
-                  }}
-                </span>
-              </button>
-            </th>
-            <th>Status</th>
-            <th>Aktionen</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="buch in liste.ergebnisse" :key="buch.id">
-            <td>{{ buch.id }}</td>
-            <td>
-              <RouterLink :to="`/buecher/${buch.id}`">{{ buch.titel }}</RouterLink>
-            </td>
-            <td>{{ buch.autor }}</td>
-            <td>{{ buch.genre || '–' }}</td>
-            <td>{{ buch.erscheinungsjahr ?? '–' }}</td>
-            <td><StatusBadge :verfuegbar="buch.verfuegbar" /></td>
-            <td>
-              <div class="aktionen">
-                <RouterLink :to="`/buecher/${buch.id}`">Details</RouterLink>
-                <RouterLink :to="`/buecher/${buch.id}/bearbeiten`">Ändern</RouterLink>
                 <button
                   type="button"
-                  class="button button--gefahr"
-                  @click="loeschen(buch)"
+                  class="sortierknopf"
+                  :class="{ 'sortierknopf--aktiv': sortierung === spalte.feld }"
+                  @click="sortiereNach(spalte.feld)"
                 >
-                  Löschen
+                  {{ spalte.titel }}
+                  <span aria-hidden="true">
+                    {{
+                      sortierung === spalte.feld
+                        ? richtung === 'ab'
+                          ? '↓'
+                          : '↑'
+                        : '↕'
+                    }}
+                  </span>
                 </button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+              </th>
+              <th>Status</th>
+              <th>Aktionen</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="buch in liste.ergebnisse" :key="buch.id">
+              <td>{{ buch.id }}</td>
+              <td class="spalte-fest">
+                <RouterLink :to="`/buecher/${buch.id}`">{{ buch.titel }}</RouterLink>
+              </td>
+              <td>{{ buch.autor }}</td>
+              <td>{{ buch.genre || '–' }}</td>
+              <td>{{ buch.erscheinungsjahr ?? '–' }}</td>
+              <td><StatusBadge :verfuegbar="buch.verfuegbar" /></td>
+              <td>
+                <div class="aktionen">
+                  <RouterLink :to="`/buecher/${buch.id}`">Details</RouterLink>
+                  <RouterLink :to="`/buecher/${buch.id}/bearbeiten`">Ändern</RouterLink>
+                  <button
+                    type="button"
+                    class="button button--gefahr"
+                    @click="loeschen(buch)"
+                  >
+                    Löschen
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
       <nav
         v-if="liste?.ergebnisse.length"

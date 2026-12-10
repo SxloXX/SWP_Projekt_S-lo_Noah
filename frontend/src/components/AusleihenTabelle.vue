@@ -94,70 +94,72 @@ function verlaengern(ausleihe) {
 </script>
 
 <template>
-  <table :aria-busy="gesperrt || undefined">
-    <thead>
-      <tr>
-        <th v-if="buecher" scope="col">Buch</th>
-        <th scope="col">Mitglied</th>
-        <th scope="col">Ausgeliehen am</th>
-        <th scope="col">Rückgabe bis</th>
-        <th scope="col">Verlängert</th>
-        <th scope="col">Status</th>
-        <th scope="col">Aktionen</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr v-for="ausleihe in ausleihen" :key="ausleihe.id">
-        <td v-if="buecher">
-          <RouterLink
-            v-if="buecher.has(ausleihe.buch_id)"
-            :to="`/buecher/${ausleihe.buch_id}`"
-          >
-            {{ buchTitel(ausleihe) }}
-          </RouterLink>
-          <template v-else>{{ buchTitel(ausleihe) }}</template>
-        </td>
-        <td>{{ ausleihe.mitglied }}</td>
-        <td>{{ formatiereDatum(ausleihe.ausgeliehen_am) }}</td>
-        <td>{{ formatiereDatum(ausleihe.rueckgabe_am) }}</td>
-        <td>{{ ausleihe.verlaengerungen }} von {{ MAX_VERLAENGERUNGEN }}</td>
-        <td>
-          <span class="status" :class="`status--${ausleihStatus(ausleihe)}`">
-            {{ AUSLEIH_STATUS_TEXT[ausleihStatus(ausleihe)] }}
-          </span>
-          <small v-if="!istOffen(ausleihe)" class="status-datum">
-            am {{ formatiereDatum(ausleihe.zurueckgegeben_am) }}
-          </small>
-        </td>
-        <td>
-          <div v-if="istOffen(ausleihe)" class="aktionen">
-            <button
-              type="button"
-              class="button"
-              :disabled="gesperrt || laufend !== null"
-              :aria-label="`Zurückgeben: ${zeilenName(ausleihe)}`"
-              @click="zurueckgeben(ausleihe)"
+  <div class="tabellenrahmen">
+    <table :aria-busy="gesperrt || undefined">
+      <thead>
+        <tr>
+          <th v-if="buecher" scope="col" class="spalte-fest">Buch</th>
+          <th scope="col" :class="{ 'spalte-fest': !buecher }">Mitglied</th>
+          <th scope="col">Ausgeliehen am</th>
+          <th scope="col">Rückgabe bis</th>
+          <th scope="col">Verlängert</th>
+          <th scope="col">Status</th>
+          <th scope="col">Aktionen</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="ausleihe in ausleihen" :key="ausleihe.id">
+          <td v-if="buecher" class="spalte-fest">
+            <RouterLink
+              v-if="buecher.has(ausleihe.buch_id)"
+              :to="`/buecher/${ausleihe.buch_id}`"
             >
-              {{ laeuft(ausleihe, 'rueckgabe') ? 'Speichert …' : 'Zurückgeben' }}
-            </button>
-            <button
-              type="button"
-              class="button"
-              :disabled="gesperrt || laufend !== null || !darfVerlaengern(ausleihe)"
-              :title="
-                darfVerlaengern(ausleihe)
-                  ? undefined
-                  : `Höchstens ${MAX_VERLAENGERUNGEN} Verlängerungen möglich`
-              "
-              :aria-label="`Verlängern: ${zeilenName(ausleihe)}`"
-              @click="verlaengern(ausleihe)"
-            >
-              {{ laeuft(ausleihe, 'verlaengerung') ? 'Speichert …' : 'Verlängern' }}
-            </button>
-          </div>
-          <template v-else>–</template>
-        </td>
-      </tr>
-    </tbody>
-  </table>
+              {{ buchTitel(ausleihe) }}
+            </RouterLink>
+            <template v-else>{{ buchTitel(ausleihe) }}</template>
+          </td>
+          <td :class="{ 'spalte-fest': !buecher }">{{ ausleihe.mitglied }}</td>
+          <td>{{ formatiereDatum(ausleihe.ausgeliehen_am) }}</td>
+          <td>{{ formatiereDatum(ausleihe.rueckgabe_am) }}</td>
+          <td>{{ ausleihe.verlaengerungen }} von {{ MAX_VERLAENGERUNGEN }}</td>
+          <td>
+            <span class="status" :class="`status--${ausleihStatus(ausleihe)}`">
+              {{ AUSLEIH_STATUS_TEXT[ausleihStatus(ausleihe)] }}
+            </span>
+            <small v-if="!istOffen(ausleihe)" class="status-datum">
+              am {{ formatiereDatum(ausleihe.zurueckgegeben_am) }}
+            </small>
+          </td>
+          <td>
+            <div v-if="istOffen(ausleihe)" class="aktionen">
+              <button
+                type="button"
+                class="button"
+                :disabled="gesperrt || laufend !== null"
+                :aria-label="`Zurückgeben: ${zeilenName(ausleihe)}`"
+                @click="zurueckgeben(ausleihe)"
+              >
+                {{ laeuft(ausleihe, 'rueckgabe') ? 'Speichert …' : 'Zurückgeben' }}
+              </button>
+              <button
+                type="button"
+                class="button"
+                :disabled="gesperrt || laufend !== null || !darfVerlaengern(ausleihe)"
+                :title="
+                  darfVerlaengern(ausleihe)
+                    ? undefined
+                    : `Höchstens ${MAX_VERLAENGERUNGEN} Verlängerungen möglich`
+                "
+                :aria-label="`Verlängern: ${zeilenName(ausleihe)}`"
+                @click="verlaengern(ausleihe)"
+              >
+                {{ laeuft(ausleihe, 'verlaengerung') ? 'Speichert …' : 'Verlängern' }}
+              </button>
+            </div>
+            <template v-else>–</template>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </template>

@@ -46,11 +46,34 @@
   top: 0.5rem;
 }
 
-/* Breite Tabellen scrollen innerhalb ihrer Karte, statt die ganze Seite
-   rechts aus dem Bild zu schieben. Die Tabelle bleibt eine echte Tabelle
-   (wichtig für Screenreader). */
-.karte {
+/* Breite Tabellen scrollen in ihrem Rahmen, statt die ganze Seite rechts aus
+   dem Bild zu schieben. Suche, Filter und Überschrift bleiben dabei stehen.
+   Die Tabelle bleibt eine echte Tabelle (wichtig für Screenreader). */
+.tabellenrahmen {
   overflow-x: auto;
+}
+
+/* Solange die Tabelle breiter als ihr Rahmen sein kann, bleibt die Spalte mit
+   dem Namen der Zeile (Titel, Buch, Mitglied) links stehen. So ist auch bei
+   den Knöpfen ganz rechts klar, wozu sie gehören. */
+@media (max-width: 960px) {
+  .tabellenrahmen {
+    /* Per Tab erreichte Knöpfe nicht unter die feste Spalte schieben. */
+    scroll-padding-left: 9rem;
+  }
+
+  .spalte-fest {
+    position: sticky;
+    /* 1px nach links, sonst blitzt dort die durchlaufende Spalte auf. */
+    left: -1px;
+    z-index: 1;
+    /* Lange Titel umbrechen, damit die Spalte nie die ganze Breite füllt. */
+    min-width: 8rem;
+    max-width: 9rem;
+    overflow-wrap: anywhere;
+    background: var(--farbe-flaeche);
+    box-shadow: 1px 0 0 var(--farbe-linie);
+  }
 }
 
 /* Aktionen in einer Tabellenzeile nicht untereinander quetschen. */
@@ -88,7 +111,7 @@ td .aktionen {
   }
 
   /* Tabellen behalten eine lesbare Mindestbreite und scrollen dann. */
-  .karte > table {
+  .tabellenrahmen > table {
     min-width: 40rem;
   }
 
