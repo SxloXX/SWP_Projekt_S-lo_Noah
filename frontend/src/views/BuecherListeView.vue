@@ -1,13 +1,17 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import StatusBadge from '../components/StatusBadge.vue'
-import { ladeBuecher, ladeGenres, loescheBuch } from '../api/buecher'
+import { ladeBuecherSeite, ladeGenres, loescheBuch } from '../api/buecher'
 
 const route = useRoute()
 const router = useRouter()
 
-const buecher = ref([])
+const PRO_SEITE = 10
+
+// Die zuletzt geladene Seite: { ergebnisse, gesamt, seite, pro_seite }.
+// null, solange noch nichts geladen wurde.
+const liste = ref(null)
 const genres = ref([])
 const laden = ref(true)
 // fehler = Laden der Liste ist fehlgeschlagen (Tabelle wird ausgeblendet).
@@ -49,40 +53,18 @@ const richtung = computed(() =>
   queryText(route.query.richtung) === 'ab' ? 'ab' : 'auf',
 )
 
-const istLeer = (wert) => wert === null || wert === undefined || wert === ''
-
-function vergleiche(a, b, faktor) {
-  // Leere Werte landen unabhängig von der Richtung immer am Ende.
-  if (istLeer(a) || istLeer(b)) return istLeer(a) - istLeer(b)
-  if (typeof a === 'number' && typeof b === 'number') return (a - b) * faktor
-  return String(a).localeCompare(String(b), 'de', { numeric: true }) * faktor
-}
-
-const sortierteBuecher = computed(() => {
-  const faktor = richtung.value === 'ab' ? -1 : 1
-  const feld = sortierung.value
-  return [...buecher.value].sort((a, b) => vergleiche(a[feld], b[feld], faktor))
-})
-
-// Pagination vorerst im Frontend. Sobald das Backend (B4) das Format
-// { ergebnisse, gesamt, seite } liefert, kommt die Seite von dort.
-const PRO_SEITE = 10
-const seitenAnzahl = computed(() =>
-  Math.max(1, Math.ceil(sortierteBuecher.value.length / PRO_SEITE)),
-)
+// Gewünschte Seite aus der URL. Ob es sie gibt, weiß erst das Backend.
 const seite = computed(() => {
-  const wert = Number.parseInt(queryText(route.query.seite), 10)
-  if (!Number.isFinite(wert) || wert < 1) return 1
-  return Math.min(wert, seitenAnzahl.value)
+  const wert = Number(queryText(route.query.seite))
+  return Number.isSafeInteger(wert) && wert >= 1 ? wert : 1
 })
-const sichtbareBuecher = computed(() => {
-  const start = (seite.value - 1) * PRO_SEITE
-  return sortierteBuecher.value.slice(start, start + PRO_SEITE)
-})
+const seitenAnzahl = computed(() =>
+  Math.max(1, Math.ceil((liste.value?.gesamt ?? 0) / PRO_SEITE)),
+)
 const bereich = computed(() => {
-  const gesamt = sortierteBuecher.value.length
-  const von = gesamt ? (seite.value - 1) * PRO_SEITE + 1 : 0
-  return { von, bis: Math.min(seite.value * PRO_SEITE, gesamt), gesamt }
+  const { ergebnisse, gesamt, seite: geladeneSeite } = liste.value
+  const von = (geladeneSeite - 1) * PRO_SEITE + 1
+  return { von, bis: von + ergebnisse.length - 1, gesamt }
 })
 
 function geheZuSeite(nummer) {
@@ -138,14 +120,25 @@ async function ladenBuecher() {
   laden.value = true
   fehler.value = ''
   try {
-    const ergebnis = await ladeBuecher({
+    const antwort = await ladeBuecherSeite({
       suchbegriff: suchbegriff.value,
       genre: genre.value,
+      sortierung: sortierung.value,
+      richtung: richtung.value,
+      seite: seite.value,
+      pro_seite: PRO_SEITE,
     })
     if (anfrage !== letzteAnfrage) return
-    buecher.value = ergebnis
+    // Seite hinter der letzten, z. B. ein alter Link oder das letzte Buch der
+    // Seite wurde gelöscht: zur letzten Seite wechseln, das lädt neu.
+    if (!antwort.ergebnisse.length && antwort.gesamt > 0) {
+      geheZuSeite(Math.ceil(antwort.gesamt / PRO_SEITE))
+      return
+    }
+    liste.value = antwort
   } catch (error) {
     if (anfrage !== letzteAnfrage) return
+    liste.value = null
     fehler.value = error.message || 'Bücher konnten nicht geladen werden.'
   } finally {
     if (anfrage === letzteAnfrage) laden.value = false
@@ -190,11 +183,18 @@ async function loeschen(buch) {
   await Promise.all([ladenBuecher(), ladenGenres()])
 }
 
-watch([suchbegriff, genre], ladenBuecher)
+watch([suchbegriff, genre, sortierung, richtung, seite], ladenBuecher)
 
 onMounted(() => {
   ladenBuecher()
   ladenGenres()
+})
+
+// Nach dem Verlassen der Seite darf weder eine späte Antwort noch der
+// Such-Timer die URL der nächsten Seite ändern.
+onBeforeUnmount(() => {
+  letzteAnfrage++
+  clearTimeout(suchTimer)
 })
 </script>
 
@@ -242,13 +242,15 @@ onMounted(() => {
         </button>
       </form>
 
-      <p v-if="laden" class="leer">Lade Bücher …</p>
+      <p v-if="laden && !liste" class="leer">Lade Bücher …</p>
       <p v-if="fehler" class="fehler">{{ fehler }}</p>
       <p v-if="aktionsFehler" class="fehler fehler--abstand" role="alert">
         {{ aktionsFehler }}
       </p>
 
-      <table v-if="!laden && !fehler && buecher.length">
+      <!-- Beim Blättern und Sortieren bleibt die Tabelle bis zur neuen Antwort
+           stehen, damit der Fokus auf dem geklickten Knopf bleibt. -->
+      <table v-if="liste?.ergebnisse.length" :aria-busy="laden || undefined">
         <thead>
           <tr>
             <th
@@ -279,7 +281,7 @@ onMounted(() => {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="buch in sichtbareBuecher" :key="buch.id">
+          <tr v-for="buch in liste.ergebnisse" :key="buch.id">
             <td>{{ buch.id }}</td>
             <td>
               <RouterLink :to="`/buecher/${buch.id}`">{{ buch.titel }}</RouterLink>
@@ -306,7 +308,7 @@ onMounted(() => {
       </table>
 
       <nav
-        v-if="!laden && !fehler && buecher.length"
+        v-if="liste?.ergebnisse.length"
         class="seitennavigation"
         aria-label="Seiten der Bücherliste"
       >
@@ -326,14 +328,14 @@ onMounted(() => {
           <button
             type="button"
             class="button"
-            :disabled="seite === seitenAnzahl"
+            :disabled="seite >= seitenAnzahl"
             @click="geheZuSeite(seite + 1)"
           >
             Weiter →
           </button>
         </div>
       </nav>
-      <p v-if="!laden && !fehler && buecher.length === 0" class="leer">
+      <p v-if="liste && !liste.ergebnisse.length" class="leer">
         {{
           filterAktiv
             ? 'Keine Bücher passen zu Suche und Filter.'
