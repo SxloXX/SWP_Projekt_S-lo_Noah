@@ -5,12 +5,16 @@
  */
 
 /* Sichtbarer Fokus für Tastatur-Bedienung (nur bei Tastatur, nicht bei
-   Mausklick – dafür sorgt :focus-visible). Bernstein ist auf dem dunklen
-   Header und auf weißem Grund gut sichtbar. */
+   Mausklick – dafür sorgt :focus-visible). Auf hellem Grund ein dunkles
+   Bernstein, auf dem dunklen Header ein helles: jeweils mindestens 3:1. */
 :focus-visible {
   outline: 3px solid var(--farbe-fokus);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+.app-header :focus-visible {
+  outline-color: var(--farbe-fokus-auf-marke);
 }
 
 /* Nach „Zum Inhalt springen“ liegt der Fokus auf dem Hauptinhalt. Auch das
@@ -31,7 +35,7 @@
   padding: 0.5rem 0.9rem;
   border: none;
   border-radius: 6px;
-  background: var(--farbe-fokus);
+  background: var(--farbe-fokus-auf-marke);
   color: var(--farbe-text);
   font: inherit;
   font-weight: 700;

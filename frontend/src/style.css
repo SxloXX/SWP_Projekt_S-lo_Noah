@@ -1,18 +1,20 @@
 :root {
-  /* Farben. Neue Stellen nehmen diese Variablen statt eigener Werte. */
+  /* Farben. Neue Stellen nehmen diese Variablen statt eigener Werte.
+     Kontraste nach WCAG AA: Text mindestens 4,5:1 auf Weiß und auf
+     --farbe-seite, Ränder von Eingabefeldern und der Fokus mindestens 3:1. */
   --farbe-text: #1f2937;
-  --farbe-text-leise: #6b7280;
-  --farbe-grau-dunkel: #4b5563;
+  --farbe-text-leise: #4b5563;
   --farbe-link: #1d4ed8;
   --farbe-marke: #1e3a5f;
   --farbe-auf-marke: #fff;
   --farbe-seite: #f3f4f6;
   --farbe-flaeche: #fff;
   --farbe-linie: #e5e7eb;
-  --farbe-rand: #d1d5db;
-  --farbe-fokus: #f59e0b;
+  --farbe-rand: #858d99;
+  --farbe-fokus: #b45309;
+  --farbe-fokus-auf-marke: #f59e0b;
   --farbe-gefahr: #b91c1c;
-  --farbe-gefahr-rand: #fca5a5;
+  --farbe-gefahr-rand: #dc6b6b;
   --farbe-gefahr-flaeche: #fef2f2;
 
   /* Status und Meldungen: dunkle Schrift auf heller Fläche. */
@@ -221,12 +223,12 @@ a {
 
 .status--zurueckgegeben {
   background: var(--farbe-seite);
-  color: var(--farbe-grau-dunkel);
+  color: var(--farbe-text-leise);
 }
 
 .status-datum {
   margin-left: 0.4rem;
-  color: var(--farbe-grau-dunkel);
+  color: var(--farbe-text-leise);
   white-space: nowrap;
 }
 
