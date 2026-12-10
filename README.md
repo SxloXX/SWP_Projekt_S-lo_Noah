@@ -89,6 +89,6 @@ Details stehen in [CONTRIBUTING.md](CONTRIBUTING.md). Die konkrete Aufteilung au
 - [ ] Datenbankanbindung / echtes Data Binding (Backend + Frontend)
 - [x] Ausleihen: ausleihen, zurückgeben, verlängern (Backend B3, Frontend F5)
 - [ ] Validierung und saubere Fehlerresponses
-- [x] Suche und Filter in der Listenansicht (Frontend, F2) – Backend-Seite folgt mit B4
+- [x] Suche und Filter in der Listenansicht (Frontend, F2) und Backend (B4)
 - [ ] Tests (Backend und Frontend)
 - [ ] Authentifizierung für Mitarbeiter:innen

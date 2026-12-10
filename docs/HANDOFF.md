@@ -33,6 +33,7 @@ Dieses Dokument übergibt den kompletten Projektstand an einen neuen Agenten ode
 | `feature/frontend-buch-formulare` | `develop` | `bdab223` | **F4 – in `develop` gemergt** | [#12](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/12) ✅ gemergt (2026-12-03) |
 | `feature/frontend-design` | `develop` | `a7e8493` | **F6 Teil 1: responsive Layout (`layout.css`), Fokusrahmen, „Zum Inhalt springen“; Fokus am Hauptinhalt sichtbar** | [#13](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/13) → `develop`, Re-Review durch Sülo offen |
 | `feature/frontend-ausleihen` | `develop` | `039afb4` | **F5 Ausleihen-UI: ausleihen, zurückgeben, verlängern, Übersicht mit Filter Offen/Alle** | [#15](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/15) → `develop`, Review durch Sülo offen |
+| `feature/frontend-liste-backend` | `develop` | `c35b785` | **Rest von F2: Sortierung und Seiten der Bücherliste vom Backend (B4)** | fertig und getestet, PR → `develop` folgt |
 | `docs/api-vertrag` | `develop` | `28387d3` | **API-Vertrag – `casefold()` statt `NOCASE` (Abschnitt 4.5)** | [#2](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/2) ✅ gemergt (2026-12-03) |
 | `docs/handoff` | `develop` | dieses Dokument | Handoff + Fortschritt | [#3](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/3), [#11](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/11) ✅ gemergt · Folge-PR für dieses Update |
 | `feature/backend-datenmodell` | `develop` | – | B1 Datenmodell, Migration, Seed, `docs/DATENMODELL.md` (Sülo) | [#6](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/6) ✅ approved und gemergt (2026-12-03) |
@@ -127,6 +128,17 @@ Getestet im Browser gegen das echte Backend mit eigener Test-Datenbank: ausleihe
 
 Ohne #13 läuft die Ausleihen-Tabelle bei schmalem Fenster rechts über; `layout.css` aus #13 lässt sie in der Karte scrollen.
 
+### F2-Rest – Bücherliste vom Backend (`feature/frontend-liste-backend`, 2026-12-10)
+
+| Commit | Inhalt |
+| --- | --- |
+| `99c0008` | `ladeBuecherSeite()` für die Listenantwort, Mock-Modus mit gleichem Format und gleicher Reihenfolge |
+| `69caa18` | Liste sortiert und blättert im Backend; zu hohe Seite springt auf die letzte; Tabelle bleibt beim Laden stehen (Fokus) |
+| `aa9a959` | Jahr 0 in der Liste anzeigen |
+| `c35b785` | Doku in frontend/README |
+
+Getestet im Browser gegen das echte Backend mit 21 Büchern (Umlaute, Jahr 0, leere Felder): blättern, sortieren, suchen, Löschen des letzten Buchs einer Seite, ungültige URL-Werte, Server nicht erreichbar. Der Mock-Modus liefert in 180 Parameter-Kombinationen dasselbe wie das Backend. Konfliktfrei mit #13 und #15.
+
 ### Phase 0 – API-Vertrag (`docs/api-vertrag`)
 
 `docs/API_VERTRAG.md`: Ressourcen, Endpunkte mit Statuscodes (✅ vorhanden / 🆕 mit Paket), Listenantwort `{ ergebnisse, gesamt, seite, pro_seite }`, Fehlerformat `{ fehler, felder }`, **4 offene Fragen an Sülo**. Wartet auf Sülos Review. `docs/DATENMODELL.md` (Sülos Teil von Phase 0) fehlt noch.
@@ -134,7 +146,7 @@ Ohne #13 läuft die Ausleihen-Tabelle bei schmalem Fenster rechts über; `layout
 ## 5. Entscheidungen und Fallen
 
 - **`USE_MOCK = false`** ist der Standard ab F1. Ohne laufendes Backend zeigen alle Seiten „Serverfehler … Läuft das Backend?“ → Backend starten oder kurz `USE_MOCK = true` setzen.
-- **Filter/Pagination laufen bis B4 im Frontend.** F2 schickt aktuell **nur `suchbegriff` und `genre`** an Flask (und filtert zusätzlich selbst). `sortierung`, `richtung` und `seite` stehen nur in der Browser-URL und werden lokal ausgewertet. Nach B4 die Fallbacks in `buecher.js` und `BuecherListeView.vue` entfernen und auf die Listenantwort umstellen (Übergangsregel: `docs/API_VERTRAG.md`, Abschnitt 4).
+- **Filter, Sortierung und Seiten der Bücherliste laufen im Backend** (ab `feature/frontend-liste-backend`). Reihenfolge per `casefold`: Umlaute stehen hinter z, „Band 10“ vor „Band 2“ – so im Vertrag (4.5) festgelegt, kein Fehler. `ladeGenres()` und `/ausleihen` brauchen weiter die Array-Antwort ohne Seitenparameter.
 - **Bekannter Daten-Bug (Backend):** In `backend/api/data.py` ist „Der Zauberberg“ `verfuegbar: true`, obwohl die Ausleihe von Jonas Weber offen ist. Entschieden: `verfuegbar` wird künftig berechnet (Vertrag, Abschnitt 6). Sülo ist informiert.
 - **Fehler unterscheiden:** Views prüfen den HTTP-Status (`istNichtGefunden()` aus `src/api/client.js`), nie den Meldungstext.
 - **`python`** gibt es auf diesem Rechner nicht → **`py`** (Python 3.14). `backend/.venv` ist angelegt (in `.gitignore`).
@@ -149,7 +161,8 @@ Ohne #13 läuft die Ausleihen-Tabelle bei schmalem Fenster rechts über; `layout
 | **F5 Ausleihen-UI:** ✅ fertig, Review durch Sülo offen (#15) | – | – |
 | **F6 Design/UX:** Tabelle responsive (läuft bei schmalem Fenster über), Barrierefreiheit | – | 2–4 h |
 | Checkbox „Verfügbar“ aus dem Formular entfernen – ab B2 wirkungslos (Backend ignoriert sie, getestet) | Merge von B2 | 15 min |
-| Nach Merge von B4: Listenantwort statt Frontend-Filter, Sortierung vom Backend übernehmen. Achtung: Backend sortiert per `casefold` (Umlaute hinter z), F2 bisher deutsch – Reihenfolge bei Umlauten ändert sich | Merge von B4 (#9) | 30–45 min |
+| **Bücherliste aufs Backend umstellen:** ✅ fertig auf `feature/frontend-liste-backend`, Review durch Sülo | – | – |
+| `frontend/README.md`, Liste „Offen“: beim F2-Punkt den Zusatz „vorerst im Frontend …“ streichen | Merge von #15 und der Listen-Umstellung (vorher gäbe es einen Konflikt) | 2 min |
 
 ## 7. Offene Aufgaben – Sülo (Backend)
 

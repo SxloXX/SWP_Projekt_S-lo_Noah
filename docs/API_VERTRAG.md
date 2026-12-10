@@ -173,7 +173,7 @@ Sobald alle Aufrufer umgestellt und gemeinsam getestet sind, liefert `/api/buech
 5. **Textsortierung (Suche und Sortierung):** ohne Groß-/Kleinschreibung über Pythons `str.casefold()`, als SQLite-Funktion `casefold` registriert (B4). Das gilt **auch für Umlaute** (Ä = ä, Ö = ö, Ü = ü, ß = ss). Danach wird nach Zeichenwert sortiert: Umlaute stehen deshalb **hinter z** („Ärger“ nach „Zebra“), und Zahlen in Texten werden nicht numerisch verglichen. Das ist so gewollt – keine „deutsche“ Sortierung. Das Frontend übernimmt nach B4 die Reihenfolge des Backends, statt selbst zu sortieren. *(Geändert nach Review von PR #9; ursprünglich war `COLLATE NOCASE` vorgesehen, das nur ASCII-Buchstaben gleich behandelt.)*
 6. Seite außerhalb des Bereichs → `200` mit leerem `ergebnisse`, kein Fehler.
 
-**Frontend-Stand (F2):** Die Liste schickt aktuell nur `suchbegriff` und `genre` an Flask und filtert zusätzlich selbst. `sortierung`, `richtung` und `seite` stehen nur in der Browser-URL und werden im Frontend ausgewertet (deutsche Sortierung mit numerischem Vergleich). Nach B4 werden die Frontend-Fallbacks in `frontend/src/api/buecher.js` und `BuecherListeView.vue` entfernt und die Listenantwort genutzt.
+**Frontend-Stand (2026-12-10, Branch `feature/frontend-liste-backend`):** Die Bücherliste nutzt die Listenantwort (`ladeBuecherSeite()`) und sortiert und filtert nicht mehr selbst. Die **Array-Antwort wird weiterhin gebraucht** – für den Genre-Filter (`ladeGenres()`) und die Buchtitel unter `/ausleihen`. Sie darf deshalb noch nicht entfallen.
 
 ## 5. Fehlerformat
 
