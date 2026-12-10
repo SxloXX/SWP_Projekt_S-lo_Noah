@@ -198,6 +198,12 @@ a {
   color: #4b5563;
 }
 
+.status-datum {
+  margin-left: 0.4rem;
+  color: #4b5563;
+  white-space: nowrap;
+}
+
 .detailfelder {
   display: grid;
   grid-template-columns: 180px 1fr;
@@ -307,6 +313,18 @@ a {
   border-radius: 6px;
   background: #fee2e2;
   color: #991b1b;
+}
+
+.erfolg {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+  background: #dcfce7;
+  color: #166534;
+}
+
+.aktionsmeldung.aktionsmeldung {
+  margin-bottom: 1rem;
 }
 
 .werkzeugleiste {
