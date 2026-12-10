@@ -1,6 +1,6 @@
 # Agent-Übergabe – Bücherei-Portal
 
-Stand: 2026-12-03
+Stand: 2026-12-10
 
 Dieses Dokument übergibt den kompletten Projektstand an einen neuen Agenten oder an Sülo. Bitte zusätzlich `README.md`, `CONTRIBUTING.md`, `docs/ARBEITSTEILUNG.md` und – sobald gemergt – `docs/API_VERTRAG.md` lesen.
 
@@ -32,6 +32,7 @@ Dieses Dokument übergibt den kompletten Projektstand an einen neuen Agenten ode
 | `feature/frontend-buch-detail` | `develop` | `822a420` | **F3 – in `develop` gemergt** | [#5](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/5) ✅ gemergt (2026-12-03) |
 | `feature/frontend-buch-formulare` | `develop` | `bdab223` | **F4 – in `develop` gemergt** | [#12](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/12) ✅ gemergt (2026-12-03) |
 | `feature/frontend-design` | `develop` | `a7e8493` | **F6 Teil 1: responsive Layout (`layout.css`), Fokusrahmen, „Zum Inhalt springen“; Fokus am Hauptinhalt sichtbar** | [#13](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/13) → `develop`, Re-Review durch Sülo offen |
+| `feature/frontend-ausleihen` | `develop` | `039afb4` | **F5 Ausleihen-UI: ausleihen, zurückgeben, verlängern, Übersicht mit Filter Offen/Alle** | fertig und getestet, PR → `develop` folgt |
 | `docs/api-vertrag` | `develop` | `28387d3` | **API-Vertrag – `casefold()` statt `NOCASE` (Abschnitt 4.5)** | [#2](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/2) ✅ gemergt (2026-12-03) |
 | `docs/handoff` | `develop` | dieses Dokument | Handoff + Fortschritt | [#3](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/3), [#11](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/11) ✅ gemergt · Folge-PR für dieses Update |
 | `feature/backend-datenmodell` | `develop` | – | B1 Datenmodell, Migration, Seed, `docs/DATENMODELL.md` (Sülo) | [#6](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/6) ✅ approved und gemergt (2026-12-03) |
@@ -111,6 +112,21 @@ Alle Zustände stehen in der URL: `?suchbegriff=&genre=&sortierung=&richtung=ab&
 | `48df946` | Ausleihen-Historie als Tabelle, Status-Badges Aktiv / Überfällig / Zurückgegeben, Datum `TT.MM.JJJJ`; Helfer in `src/utils/ausleihe.js` |
 | `b50ed73` | Doku in frontend/README |
 
+### F5 – Ausleihen-UI (`feature/frontend-ausleihen`, 2026-12-10)
+
+| Commit | Inhalt |
+| --- | --- |
+| `9d4b8c8` | `ladeAusleihen({ buch_id, aktiv })`, `ladeMitglieder()` |
+| `558c900` | `leiheBuchAus()`, `gibAusleiheZurueck()`, `verlaengereAusleihe()`; Mock-Modus mit denselben Fristen und 404/409-Meldungen wie B3 |
+| `08480d4` | Detailseite: Zurückgeben und Verlängern in der Ausleihen-Tabelle (`AusleihenTabelle`, `AktionsMeldung`) |
+| `9cfd5da` | Detailseite: verfügbares Buch an ein Mitglied ausleihen (`AusleihFormular`) |
+| `c088383` | `/ausleihen` als Tabelle mit Filter Offen/Alle (`?anzeige=alle`) und Aktionen |
+| `039afb4` | Doku in frontend/README |
+
+Getestet im Browser gegen das echte Backend mit eigener Test-Datenbank: ausleihen, 2-mal verlängern, zurückgeben, Filter, Zurück-Button, `400`, `404`, `409` (schon ausgeliehen, schon zurückgegeben, max. Verlängerungen, Löschen mit offener Ausleihe) und Server nicht erreichbar. Derselbe Ablauf läuft im Mock-Modus. `npm run build` grün, konfliktfrei mit #13 (`git merge-tree`).
+
+Ohne #13 läuft die Ausleihen-Tabelle bei schmalem Fenster rechts über; `layout.css` aus #13 lässt sie in der Karte scrollen.
+
 ### Phase 0 – API-Vertrag (`docs/api-vertrag`)
 
 `docs/API_VERTRAG.md`: Ressourcen, Endpunkte mit Statuscodes (✅ vorhanden / 🆕 mit Paket), Listenantwort `{ ergebnisse, gesamt, seite, pro_seite }`, Fehlerformat `{ fehler, felder }`, **4 offene Fragen an Sülo**. Wartet auf Sülos Review. `docs/DATENMODELL.md` (Sülos Teil von Phase 0) fehlt noch.
@@ -130,7 +146,7 @@ Alle Zustände stehen in der URL: `?suchbegriff=&genre=&sortierung=&richtung=ab&
 
 | Aufgabe | Abhängig von | ca. Aufwand |
 | --- | --- | --- |
-| **F5 Ausleihen-UI:** ausleihen, zurückgeben, verlängern (Endpunkte in B3 fertig und getestet; `?buch_id=` und `?aktiv=` nutzen) | ✅ B3 ist gemergt – kann starten | 2–3 h |
+| **F5 Ausleihen-UI:** ✅ fertig auf `feature/frontend-ausleihen` – PR öffnen, Review durch Sülo | – | – |
 | **F6 Design/UX:** Tabelle responsive (läuft bei schmalem Fenster über), Barrierefreiheit | – | 2–4 h |
 | Checkbox „Verfügbar“ aus dem Formular entfernen – ab B2 wirkungslos (Backend ignoriert sie, getestet) | Merge von B2 | 15 min |
 | Nach Merge von B4: Listenantwort statt Frontend-Filter, Sortierung vom Backend übernehmen. Achtung: Backend sortiert per `casefold` (Umlaute hinter z), F2 bisher deutsch – Reihenfolge bei Umlauten ändert sich | Merge von B4 (#9) | 30–45 min |

@@ -73,7 +73,7 @@ Als Startpunkt dient der vorhandene Branch `feature/backend-flask-api`; neue Pak
 
 ## Fortschritt
 
-**Stand auf GitHub** (gepushte Branches und PRs), 2026-12-03 · Lokale, noch nicht gepushte Arbeit ist hier nicht erfasst · Details in `docs/HANDOFF.md`
+**Stand auf GitHub** (gepushte Branches und PRs), 2026-12-10 · Lokale, noch nicht gepushte Arbeit ist hier nicht erfasst · Details in `docs/HANDOFF.md`
 
 | Paket | Wer | Status | Branch |
 | --- | --- | --- | --- |
@@ -83,7 +83,7 @@ Als Startpunkt dient der vorhandene Branch `feature/backend-flask-api`; neue Pak
 | F2 Listenansicht | Noah | ✅ gemergt (#4) – Sortierung/Seiten noch im Frontend, Umstellung auf Backend offen | `feature/frontend-buch-liste` |
 | F3 Detailansicht | Noah | ✅ gemergt (#5) | `feature/frontend-buch-detail` |
 | F4 Formulare | Noah | ✅ gemergt (#12) | `feature/frontend-buch-formulare` |
-| F5 Ausleihen-UI | Noah | ⚪ kann starten (B3 gemergt) | – |
+| F5 Ausleihen-UI | Noah | 🟡 fertig und getestet, Review durch Sülo offen | `feature/frontend-ausleihen` |
 | F6 Design/UX | Noah | 🟡 Teil 1 (responsive, Tastatur) fertig, Re-Review offen (#13); Teil 2 (Farben, Typografie) offen | `feature/frontend-design` |
 | B1–B5 | Sülo | ✅ in `develop` gemergt (#6–#10) | `feature/backend-*` |
 | B6 Auth (optional) | Sülo | ⚪ offen | – |
