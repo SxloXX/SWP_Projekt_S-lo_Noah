@@ -3,12 +3,27 @@
  * Datumswerte kommen laut API-Vertrag als ISO-String `YYYY-MM-DD`.
  */
 
+// Fristen aus dem API-Vertrag (Abschnitt 2). Verbindlich rechnet das Backend;
+// hier nur für Anzeige, deaktivierte Knöpfe und den Mock-Modus.
+export const LEIHFRIST_TAGE = 28
+export const VERLAENGERUNG_TAGE = 14
+export const MAX_VERLAENGERUNGEN = 2
+
+function alsIso(datum) {
+  const monat = String(datum.getMonth() + 1).padStart(2, '0')
+  const tag = String(datum.getDate()).padStart(2, '0')
+  return `${datum.getFullYear()}-${monat}-${tag}`
+}
+
 /** Heutiges Datum als `YYYY-MM-DD` in lokaler Zeit. */
 export function heuteIso() {
-  const jetzt = new Date()
-  const monat = String(jetzt.getMonth() + 1).padStart(2, '0')
-  const tag = String(jetzt.getDate()).padStart(2, '0')
-  return `${jetzt.getFullYear()}-${monat}-${tag}`
+  return alsIso(new Date())
+}
+
+/** Datum `YYYY-MM-DD` um Kalendertage verschieben. */
+export function plusTage(iso, tage) {
+  const [jahr, monat, tag] = iso.split('-').map(Number)
+  return alsIso(new Date(jahr, monat - 1, tag + tage))
 }
 
 /** Offen = noch nicht zurückgegeben, auch wenn die Frist überschritten ist. */

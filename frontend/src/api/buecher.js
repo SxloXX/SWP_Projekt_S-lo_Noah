@@ -9,7 +9,14 @@
  * auf Daten zu und funktionieren deshalb in beiden Betriebsarten.
  */
 import { reactive } from 'vue'
-import { istOffen } from '../utils/ausleihe'
+import {
+  LEIHFRIST_TAGE,
+  MAX_VERLAENGERUNGEN,
+  VERLAENGERUNG_TAGE,
+  heuteIso,
+  istOffen,
+  plusTage,
+} from '../utils/ausleihe'
 import { ApiFehler, request } from './client'
 
 export const USE_MOCK = false
@@ -23,7 +30,6 @@ const state = reactive({
       isbn: '978-3-16-148410-0',
       erscheinungsjahr: 1924,
       genre: 'Roman',
-      verfuegbar: true,
     },
     {
       id: 2,
@@ -32,7 +38,6 @@ const state = reactive({
       isbn: '978-3-16-148411-7',
       erscheinungsjahr: 1915,
       genre: 'Erzählung',
-      verfuegbar: true,
     },
     {
       id: 3,
@@ -41,7 +46,6 @@ const state = reactive({
       isbn: '978-3-10-002249-4',
       erscheinungsjahr: 2017,
       genre: 'Roman',
-      verfuegbar: false,
     },
   ],
   ausleihen: [
@@ -71,10 +75,34 @@ const state = reactive({
     { id: 2, name: 'Jonas Weber', email: 'jonas@example.org' },
   ],
   naechsteId: 4,
+  naechsteAusleiheId: 3,
 })
 
 function kopie(element) {
   return element ? { ...element } : null
+}
+
+// Nur für den Mock-Modus: `verfuegbar` wird wie im Backend aus den offenen
+// Ausleihen berechnet und nie gespeichert (API-Vertrag, Entscheidung 1).
+function hatOffeneAusleihe(buchId) {
+  return state.ausleihen.some(
+    (ausleihe) => ausleihe.buch_id === buchId && istOffen(ausleihe),
+  )
+}
+
+function buchAntwort(buch) {
+  return { ...buch, verfuegbar: !hatOffeneAusleihe(buch.id) }
+}
+
+// Nur für den Mock-Modus: offene Ausleihe suchen, sonst dieselben Fehler
+// wie das Backend (404 unbekannt, 409 schon zurückgegeben).
+function findeOffeneAusleihe(id) {
+  const ausleihe = state.ausleihen.find((eintrag) => eintrag.id === Number(id))
+  if (!ausleihe) throw new ApiFehler('Ausleihe nicht gefunden', 404)
+  if (!istOffen(ausleihe)) {
+    throw new ApiFehler('Buch wurde bereits zurückgegeben', 409)
+  }
+  return ausleihe
 }
 
 // Nur für den Mock-Modus: so nah wie möglich an Pythons casefold() im
@@ -106,7 +134,7 @@ function filtereBuecher(buecher, params) {
 
 export async function ladeBuecher(params = {}) {
   if (USE_MOCK) {
-    return filtereBuecher(state.buecher, params).map(kopie)
+    return filtereBuecher(state.buecher, params).map(buchAntwort)
   }
 
   const abfrage = new URLSearchParams()
@@ -130,7 +158,7 @@ export async function ladeBuch(id) {
   if (USE_MOCK) {
     const buch = state.buecher.find((eintrag) => eintrag.id === Number(id))
     if (!buch) throw new ApiFehler('Buch nicht gefunden', 404)
-    return kopie(buch)
+    return buchAntwort(buch)
   }
   return request(`/buecher/${id}`)
 }
@@ -144,10 +172,9 @@ export async function legeBuchAn(daten) {
       isbn: daten.isbn ?? '',
       erscheinungsjahr: daten.erscheinungsjahr ?? null,
       genre: daten.genre ?? '',
-      verfuegbar: daten.verfuegbar ?? true,
     }
     state.buecher.push(buch)
-    return kopie(buch)
+    return buchAntwort(buch)
   }
   return request('/buecher', {
     method: 'POST',
@@ -159,8 +186,9 @@ export async function aendereBuch(id, daten) {
   if (USE_MOCK) {
     const buch = state.buecher.find((eintrag) => eintrag.id === Number(id))
     if (!buch) throw new ApiFehler('Buch nicht gefunden', 404)
-    Object.assign(buch, daten)
-    return kopie(buch)
+    const { verfuegbar, ...aenderungen } = daten
+    Object.assign(buch, aenderungen)
+    return buchAntwort(buch)
   }
   return request(`/buecher/${id}`, {
     method: 'PUT',
@@ -172,6 +200,9 @@ export async function loescheBuch(id) {
   if (USE_MOCK) {
     const index = state.buecher.findIndex((eintrag) => eintrag.id === Number(id))
     if (index === -1) throw new ApiFehler('Buch nicht gefunden', 404)
+    if (hatOffeneAusleihe(Number(id))) {
+      throw new ApiFehler('Buch hat eine aktive Ausleihe', 409)
+    }
     state.buecher.splice(index, 1)
     return null
   }
@@ -202,4 +233,61 @@ export async function ladeAusleihen({ buch_id, aktiv } = {}) {
 export async function ladeMitglieder() {
   if (USE_MOCK) return state.mitglieder.map(kopie)
   return request('/mitglieder')
+}
+
+/**
+ * Buch an ein Mitglied ausleihen: daten = { buch_id, mitglied_id }.
+ * 409, wenn das Buch schon eine offene Ausleihe hat.
+ */
+export async function leiheBuchAus(daten) {
+  if (USE_MOCK) {
+    const buch = state.buecher.find((eintrag) => eintrag.id === daten.buch_id)
+    if (!buch) throw new ApiFehler('Buch nicht gefunden', 404)
+    const mitglied = state.mitglieder.find((eintrag) => eintrag.id === daten.mitglied_id)
+    if (!mitglied) throw new ApiFehler('Mitglied nicht gefunden', 404)
+    if (hatOffeneAusleihe(buch.id)) {
+      throw new ApiFehler('Buch ist bereits ausgeliehen', 409)
+    }
+    const heute = heuteIso()
+    const ausleihe = {
+      id: state.naechsteAusleiheId++,
+      buch_id: buch.id,
+      mitglied: mitglied.name,
+      mitglied_id: mitglied.id,
+      ausgeliehen_am: heute,
+      rueckgabe_am: plusTage(heute, LEIHFRIST_TAGE),
+      zurueckgegeben_am: null,
+      verlaengerungen: 0,
+    }
+    state.ausleihen.push(ausleihe)
+    return kopie(ausleihe)
+  }
+  return request('/ausleihen', {
+    method: 'POST',
+    body: JSON.stringify(daten),
+  })
+}
+
+/** Ausleihe zurückgeben. 409, wenn sie schon zurückgegeben ist. */
+export async function gibAusleiheZurueck(id) {
+  if (USE_MOCK) {
+    const ausleihe = findeOffeneAusleihe(id)
+    ausleihe.zurueckgegeben_am = heuteIso()
+    return kopie(ausleihe)
+  }
+  return request(`/ausleihen/${id}/rueckgabe`, { method: 'PUT' })
+}
+
+/** Ausleihe verlängern. 409, wenn zurückgegeben oder schon 2-mal verlängert. */
+export async function verlaengereAusleihe(id) {
+  if (USE_MOCK) {
+    const ausleihe = findeOffeneAusleihe(id)
+    if (ausleihe.verlaengerungen >= MAX_VERLAENGERUNGEN) {
+      throw new ApiFehler('Maximale Anzahl an Verlängerungen erreicht', 409)
+    }
+    ausleihe.verlaengerungen += 1
+    ausleihe.rueckgabe_am = plusTage(ausleihe.rueckgabe_am, VERLAENGERUNG_TAGE)
+    return kopie(ausleihe)
+  }
+  return request(`/ausleihen/${id}/verlaengerung`, { method: 'PUT' })
 }
