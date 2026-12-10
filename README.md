@@ -87,7 +87,7 @@ Details stehen in [CONTRIBUTING.md](CONTRIBUTING.md). Die konkrete Aufteilung au
 ## Offene Punkte
 
 - [ ] Datenbankanbindung / echtes Data Binding (Backend + Frontend)
-- [ ] Ausleihen vollständig CRUD (Verlängerung, Rückgabe)
+- [x] Ausleihen: ausleihen, zurückgeben, verlängern (Backend B3, Frontend F5)
 - [ ] Validierung und saubere Fehlerresponses
 - [x] Suche und Filter in der Listenansicht (Frontend, F2) – Backend-Seite folgt mit B4
 - [ ] Tests (Backend und Frontend)
