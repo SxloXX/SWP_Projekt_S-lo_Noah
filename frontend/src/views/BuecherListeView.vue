@@ -243,7 +243,7 @@ onBeforeUnmount(() => {
       </form>
 
       <p v-if="laden && !liste" class="leer">Lade Bücher …</p>
-      <p v-if="fehler" class="fehler">{{ fehler }}</p>
+      <p v-if="fehler" class="fehler" role="alert">{{ fehler }}</p>
       <p v-if="aktionsFehler" class="fehler fehler--abstand" role="alert">
         {{ aktionsFehler }}
       </p>

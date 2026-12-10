@@ -150,7 +150,9 @@ watch(() => props.id, () => ladenBuch(), { immediate: true })
       </div>
     </header>
 
-    <p v-if="aktionsFehler" class="fehler fehler--abstand">{{ aktionsFehler }}</p>
+    <p v-if="aktionsFehler" class="fehler fehler--abstand" role="alert">
+      {{ aktionsFehler }}
+    </p>
 
     <div class="karte">
       <dl class="detailfelder">
@@ -202,7 +204,7 @@ watch(() => props.id, () => ladenBuch(), { immediate: true })
 
   <section v-else class="karte">
     <h1>Buch konnte nicht geladen werden</h1>
-    <p class="fehler">{{ fehler }}</p>
+    <p class="fehler" role="alert">{{ fehler }}</p>
     <div class="formular-aktionen formular-aktionen--abstand">
       <button type="button" class="button" @click="ladenBuch()">
         Erneut versuchen
