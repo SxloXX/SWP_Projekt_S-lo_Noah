@@ -288,7 +288,7 @@ onBeforeUnmount(() => {
             </td>
             <td>{{ buch.autor }}</td>
             <td>{{ buch.genre || '–' }}</td>
-            <td>{{ buch.erscheinungsjahr || '–' }}</td>
+            <td>{{ buch.erscheinungsjahr ?? '–' }}</td>
             <td><StatusBadge :verfuegbar="buch.verfuegbar" /></td>
             <td>
               <div class="aktionen">
