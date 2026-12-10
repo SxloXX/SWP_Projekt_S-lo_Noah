@@ -26,13 +26,13 @@ Die Grund-Styles stehen in `src/style.css`, Ergänzungen für Layout und Bedienu
 | --- | --- | --- |
 | `/buecher` | `BuecherListeView` | Tabelle mit Suche, Genre-Filter, Sortierung und Pagination; Aktionen: Details / Ändern / Löschen |
 | `/buecher/neu` | `BuchFormView` | Neues Buch anlegen |
-| `/buecher/:id` | `BuchDetailView` | Details, Ändern/Löschen, Ausleihen-Historie mit Status (Aktiv / Überfällig / Zurückgegeben) |
+| `/buecher/:id` | `BuchDetailView` | Details, Ändern/Löschen, Ausleihen an ein Mitglied, Ausleihen-Historie mit Status (Aktiv / Überfällig / Zurückgegeben), Zurückgeben/Verlängern |
 | `/buecher/:id/bearbeiten` | `BuchFormView` | Buch ändern |
-| `/ausleihen` | `AusleihenView` | Liste der Ausleihen |
+| `/ausleihen` | `AusleihenView` | Tabelle der Ausleihen mit Filter Offen/Alle; Aktionen: Zurückgeben / Verlängern |
 
 ## Hilfsfunktionen
 
-`src/utils/ausleihe.js` – `ausleihStatus()` berechnet aus `rueckgabe_am` und `zurueckgegeben_am` den Status einer Ausleihe, `formatiereDatum()` zeigt ISO-Daten als `TT.MM.JJJJ`. Wird in der Detailansicht genutzt und ist für die Ausleihen-UI (F5) gedacht.
+`src/utils/ausleihe.js` – `ausleihStatus()` berechnet aus `rueckgabe_am` und `zurueckgegeben_am` den Status einer Ausleihe, `istOffen()` prüft auf eine fehlende Rückgabe, `formatiereDatum()` zeigt ISO-Daten als `TT.MM.JJJJ`. Dazu die Fristen aus dem API-Vertrag als Konstanten (`LEIHFRIST_TAGE`, `VERLAENGERUNG_TAGE`, `MAX_VERLAENGERUNGEN`); verbindlich rechnet das Backend.
 
 ## Datenbindung
 
@@ -45,10 +45,14 @@ Alle Views holen ihre Daten ausschließlich über die async-Funktionen in `src/a
 | `legeBuchAn(daten)` | `POST /api/buecher` |
 | `aendereBuch(id, daten)` | `PUT /api/buecher/<id>` |
 | `loescheBuch(id)` | `DELETE /api/buecher/<id>` |
-| `ladeAusleihen()` | `GET /api/ausleihen` |
+| `ladeAusleihen({ buch_id, aktiv })` | `GET /api/ausleihen?buch_id=&aktiv=` (beide optional) |
+| `leiheBuchAus({ buch_id, mitglied_id })` | `POST /api/ausleihen` |
+| `gibAusleiheZurueck(id)` | `PUT /api/ausleihen/<id>/rueckgabe` |
+| `verlaengereAusleihe(id)` | `PUT /api/ausleihen/<id>/verlaengerung` |
+| `ladeMitglieder()` | `GET /api/mitglieder` |
 
 - `USE_MOCK = false` (Standard): Requests gehen über `src/api/client.js` an Flask. Der Vite-Proxy in `vite.config.js` leitet `/api` an `http://localhost:5000` weiter.
-- `USE_MOCK = true`: lokale Mock-Daten, zum Arbeiten ohne Backend.
+- `USE_MOCK = true`: lokale Mock-Daten, zum Arbeiten ohne Backend. Für Ausleihen gelten dieselben Fristen und 404/409-Fehler wie im Backend; `verfuegbar` wird aus den offenen Ausleihen berechnet.
 - Jede View zeigt einen Lade- und einen Fehlerzustand. Ist das Backend nicht erreichbar, erscheint „Serverfehler … Läuft das Backend?“.
 
 ## Formulare: Anlegen und Ändern (F4)
@@ -68,13 +72,27 @@ Alle Views holen ihre Daten ausschließlich über die async-Funktionen in `src/a
 - Das Formular nutzt `novalidate`, damit statt Browser-Pop-ups die eigenen Meldungen erscheinen.
 - Keine Checkbox „Verfügbar“: Das Backend berechnet `verfuegbar` aus den offenen Ausleihen (B2), das Formular schickt das Feld nicht mit.
 
+## Ausleihen (F5)
+
+| Baustein | Aufgabe |
+| --- | --- |
+| `components/AusleihFormular.vue` | Mitglied auswählen und ausleihen; nur auf der Detailseite eines verfügbaren Buchs |
+| `components/AusleihenTabelle.vue` | Tabelle mit Status, Zurückgeben und Verlängern; auf der Detailseite und unter `/ausleihen` |
+| `components/AktionsMeldung.vue` | Erfolgs- oder Fehlermeldung nach einer Aktion |
+
+- **Zurückgeben** fragt vorher nach, weil es sich nicht rückgängig machen lässt. **Verlängern** ist nach 2 Verlängerungen deaktiviert; die Spalte „Verlängert“ zeigt den Stand (z. B. „2 von 2“).
+- **Nach jeder Aktion wird neu geladen**, auch nach einem `404` oder `409` – dann war die Anzeige veraltet (z. B. Buch inzwischen an jemand anderen ausgeliehen). Buch und Tabelle bleiben dabei stehen.
+- Fehlt die Auswahl oder meldet das Backend `400` für `mitglied_id`, steht der Fehler am Feld. Andere Fehler erscheinen als Meldung mit dem Text des Backends.
+- **Barrierefreiheit:** Nach einer Aktion springt der Fokus auf die Meldung (`role="status"` bzw. `role="alert"`), weil der geklickte Knopf verschwunden sein kann. Die Knöpfe nennen per `aria-label` Buch und Mitglied ihrer Zeile.
+- **Filter unter `/ausleihen`:** Standard sind offene Ausleihen (`aktiv=true`), die am längsten fällige zuerst. `?anzeige=alle` in der URL zeigt zusätzlich die zurückgegebenen.
+
 ## Offen
 
 - [x] Mock-Store durch HTTP-Calls ersetzen (F1)
 - [x] Lade- und Fehlerzustände in den Views anzeigen (F1)
 - [x] Suche, Filter, Sortierung, Pagination in der Liste (F2) – vorerst im Frontend, bis Backend B4 die Listenantwort liefert
-- [ ] Formular-Validierung pro Feld (F4)
-- [ ] Ausleihen anlegen, zurückgeben, verlängern (F5, braucht Backend B3)
+- [x] Formular-Validierung pro Feld (F4)
+- [x] Ausleihen anlegen, zurückgeben, verlängern (F5)
 - [ ] Responsive Layout und Barrierefreiheit (F6)
 
 ## Listenansicht: URL-Parameter
