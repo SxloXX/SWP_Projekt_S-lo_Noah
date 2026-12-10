@@ -32,7 +32,7 @@ Dieses Dokument übergibt den kompletten Projektstand an einen neuen Agenten ode
 | `feature/frontend-buch-detail` | `develop` | `822a420` | **F3 – in `develop` gemergt** | [#5](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/5) ✅ gemergt (2026-12-03) |
 | `feature/frontend-buch-formulare` | `develop` | `bdab223` | **F4 – in `develop` gemergt** | [#12](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/12) ✅ gemergt (2026-12-03) |
 | `feature/frontend-design` | `develop` | `a7e8493` | **F6 Teil 1: responsive Layout (`layout.css`), Fokusrahmen, „Zum Inhalt springen“; Fokus am Hauptinhalt sichtbar** | [#13](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/13) → `develop`, Re-Review durch Sülo offen |
-| `feature/frontend-ausleihen` | `develop` | `039afb4` | **F5 Ausleihen-UI: ausleihen, zurückgeben, verlängern, Übersicht mit Filter Offen/Alle** | fertig und getestet, PR → `develop` folgt |
+| `feature/frontend-ausleihen` | `develop` | `039afb4` | **F5 Ausleihen-UI: ausleihen, zurückgeben, verlängern, Übersicht mit Filter Offen/Alle** | [#15](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/15) → `develop`, Review durch Sülo offen |
 | `docs/api-vertrag` | `develop` | `28387d3` | **API-Vertrag – `casefold()` statt `NOCASE` (Abschnitt 4.5)** | [#2](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/2) ✅ gemergt (2026-12-03) |
 | `docs/handoff` | `develop` | dieses Dokument | Handoff + Fortschritt | [#3](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/3), [#11](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/11) ✅ gemergt · Folge-PR für dieses Update |
 | `feature/backend-datenmodell` | `develop` | – | B1 Datenmodell, Migration, Seed, `docs/DATENMODELL.md` (Sülo) | [#6](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/6) ✅ approved und gemergt (2026-12-03) |
@@ -146,7 +146,7 @@ Ohne #13 läuft die Ausleihen-Tabelle bei schmalem Fenster rechts über; `layout
 
 | Aufgabe | Abhängig von | ca. Aufwand |
 | --- | --- | --- |
-| **F5 Ausleihen-UI:** ✅ fertig auf `feature/frontend-ausleihen` – PR öffnen, Review durch Sülo | – | – |
+| **F5 Ausleihen-UI:** ✅ fertig, Review durch Sülo offen (#15) | – | – |
 | **F6 Design/UX:** Tabelle responsive (läuft bei schmalem Fenster über), Barrierefreiheit | – | 2–4 h |
 | Checkbox „Verfügbar“ aus dem Formular entfernen – ab B2 wirkungslos (Backend ignoriert sie, getestet) | Merge von B2 | 15 min |
 | Nach Merge von B4: Listenantwort statt Frontend-Filter, Sortierung vom Backend übernehmen. Achtung: Backend sortiert per `casefold` (Umlaute hinter z), F2 bisher deutsch – Reihenfolge bei Umlauten ändert sich | Merge von B4 (#9) | 30–45 min |
