@@ -220,21 +220,6 @@ a {
   margin: 0;
 }
 
-.liste {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.liste li {
-  padding: 0.6rem 0;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.liste li:last-child {
-  border-bottom: none;
-}
-
 .leer {
   color: #6b7280;
 }
