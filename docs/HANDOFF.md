@@ -35,6 +35,7 @@ Dieses Dokument übergibt den kompletten Projektstand an einen neuen Agenten ode
 | `feature/frontend-ausleihen` | `develop` | `039afb4` | **F5 Ausleihen-UI: ausleihen, zurückgeben, verlängern, Übersicht mit Filter Offen/Alle** | [#15](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/15) → `develop`, Review durch Sülo offen |
 | `feature/frontend-liste-backend` | `develop` | `c35b785` | **Rest von F2: Sortierung und Seiten der Bücherliste vom Backend (B4)** | [#17](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/17) → `develop`, Review durch Sülo offen |
 | `feature/frontend-design-2` | #13 + #15 + #17 | `76a30cb` | **F6 Teil 2: Farben als Variablen, Kontraste, Typografie, Tabellen scrollen im eigenen Rahmen** | [#18](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/18) → `develop`, Review durch Sülo offen; **nach #13, #15 und #17 mergen** |
+| `feature/frontend-tests` | #18 | `858ee5a` | **Frontend-Tests mit Vitest (67 Tests), Fix für den Mock-Modus der Bücherliste** | fertig, PR → `develop` folgt; **nach #18 mergen** |
 | `docs/api-vertrag` | `develop` | `28387d3` | **API-Vertrag – `casefold()` statt `NOCASE` (Abschnitt 4.5)** | [#2](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/2) ✅ gemergt (2026-12-03) |
 | `docs/handoff` | `develop` | dieses Dokument | Handoff + Fortschritt | [#3](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/3), [#11](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/11) ✅ gemergt · Folge-PR für dieses Update |
 | `feature/backend-datenmodell` | `develop` | – | B1 Datenmodell, Migration, Seed, `docs/DATENMODELL.md` (Sülo) | [#6](https://github.com/SxloXX/SWP_Projekt_S-lo_Noah/pull/6) ✅ approved und gemergt (2026-12-03) |
@@ -155,6 +156,15 @@ Baut auf #13 auf und enthält per Merge auch #15 und #17, weil es deren Tabellen
 
 Getestet im Browser bei 375 px und 1280 px, per Tastatur und mit sehr langem Titel.
 
+### Frontend-Tests (`feature/frontend-tests`, 2026-12-10)
+
+Baut auf #18 auf. `npm test` in `frontend/`, 67 Tests, kein Backend nötig. Übersicht der Dateien in `frontend/README.md`. Die Tests brauchen Node ab 22.22.2 oder ab 24.15.
+
+- Neue Entwicklungspakete: `vitest`, `@vue/test-utils`, `jsdom`. Sie landen nicht im Build.
+- `npm audit` meldet 5 Hinweise (mittel), alle aus `@vue/test-utils` → `js-beautify`. Betrifft nur die Tests, nicht die ausgelieferte App.
+- **Gefundener Fehler, behoben in `f034117`:** Im Mock-Modus zeigte die Liste alle Bücher als „Ausgeliehen“. Er entsteht, sobald #15 und #17 beide gemergt sind (kein Git-Konflikt). Mit echtem Backend tritt er nicht auf.
+- Gegenprobe: 15 absichtlich eingebaute Fehler wurden alle von den Tests gefunden.
+
 ### Phase 0 – API-Vertrag (`docs/api-vertrag`)
 
 `docs/API_VERTRAG.md`: Ressourcen, Endpunkte mit Statuscodes (✅ vorhanden / 🆕 mit Paket), Listenantwort `{ ergebnisse, gesamt, seite, pro_seite }`, Fehlerformat `{ fehler, felder }`, **4 offene Fragen an Sülo**. Wartet auf Sülos Review. `docs/DATENMODELL.md` (Sülos Teil von Phase 0) fehlt noch.
@@ -177,6 +187,7 @@ Getestet im Browser bei 375 px und 1280 px, per Tastatur und mit sehr langem Tit
 | **F5 Ausleihen-UI:** ✅ fertig, Review durch Sülo offen (#15) | – | – |
 | **F6 Design/UX:** ✅ Teil 1 (#13) und Teil 2 (#18) fertig, Review durch Sülo | – | – |
 | Checkbox „Verfügbar“ aus dem Formular entfernen – ab B2 wirkungslos (Backend ignoriert sie, getestet) | Merge von B2 | 15 min |
+| **Frontend-Tests:** ✅ fertig (`feature/frontend-tests`), Review durch Sülo | – | – |
 | **Bücherliste aufs Backend umstellen:** ✅ fertig, Review durch Sülo offen (#17) | – | – |
 
 ## 7. Offene Aufgaben – Sülo (Backend)

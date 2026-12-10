@@ -85,6 +85,7 @@ Als Startpunkt dient der vorhandene Branch `feature/backend-flask-api`; neue Pak
 | F4 Formulare | Noah | ✅ gemergt (#12) | `feature/frontend-buch-formulare` |
 | F5 Ausleihen-UI | Noah | 🟡 fertig und getestet, Review durch Sülo offen (#15) | `feature/frontend-ausleihen` |
 | F6 Design/UX | Noah | 🟡 Teil 1 (#13) und Teil 2 (#18: Farben, Typografie, Tabellen) fertig, Review durch Sülo offen | `feature/frontend-design`, `feature/frontend-design-2` |
+| Frontend-Tests | Noah | 🟡 fertig (Vitest, 67 Tests), Review durch Sülo offen | `feature/frontend-tests` |
 | B1–B5 | Sülo | ✅ in `develop` gemergt (#6–#10) | `feature/backend-*` |
 | B6 Auth (optional) | Sülo | ⚪ offen | – |
 
