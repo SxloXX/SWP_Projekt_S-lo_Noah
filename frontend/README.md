@@ -11,6 +11,27 @@ npm run dev
 
 Danach: `http://localhost:5173`. Für echte Daten zusätzlich das Backend auf Port 5000 starten.
 
+## Tests
+
+```bash
+npm test            # alle Tests einmal
+npm run test:watch  # läuft weiter und testet bei jeder Änderung neu
+```
+
+Die Tests liegen in `tests/` und laufen mit [Vitest](https://vitest.dev). Ein Backend ist nicht nötig: `jsdom` stellt den Browser nach, `fakeBackend()` aus `tests/hilfen.js` antwortet anstelle von Flask. Node: aktuelle Version 22 (ab 22.22.2) oder 24 (ab 24.15). Für `npm run dev` und `npm run build` reicht weiterhin auch eine ältere.
+
+| Datei | Prüft |
+| --- | --- |
+| `ausleihe.test.js` | Fristen, Status (aktiv, überfällig, zurückgegeben), Datumsanzeige |
+| `buchValidierung.test.js` | Pflichtfelder, ISBN, Jahr, Textlängen |
+| `api.test.js` | Requests und Fehlerbehandlung des API-Clients |
+| `mock.test.js` | Mock-Modus verhält sich wie das Backend |
+| `buchFormular.test.js` | Anlegen und Ändern, Fehler am Feld, Fokus |
+| `buecherListe.test.js` | Suche, Sortierung, Seiten, Löschen |
+| `ausleihen.test.js` | Ausleihen, Verlängern, Zurückgeben, Filter, Meldungen |
+
+Das Datum ist in allen Tests fest der 10.12.2026 (`tests/setup.js`).
+
 ## Design und Barrierefreiheit (F6)
 
 Die Grund-Styles stehen in `src/style.css`, Ergänzungen für Layout und Bedienung in `src/layout.css` (wird in `main.js` danach geladen).
@@ -97,6 +118,7 @@ Alle Views holen ihre Daten ausschließlich über die async-Funktionen in `src/a
 - [x] Formular-Validierung pro Feld (F4)
 - [x] Ausleihen anlegen, zurückgeben, verlängern (F5)
 - [x] Responsive Layout, Farben, Typografie und Barrierefreiheit (F6)
+- [x] Automatische Tests (Vitest)
 
 ## Listenansicht: URL-Parameter
 
